@@ -1,9 +1,13 @@
+import xyz.jpenilla.resourcefactory.bukkit.BukkitPluginYaml.PluginLoadOrder.STARTUP
+import xyz.jpenilla.resourcefactory.paper.PaperPluginYaml.Load.BEFORE
+
 plugins {
 	java
 	alias(libs.plugins.kotlin.jvm)
 	alias(libs.plugins.kotlin.serialization)
 	alias(libs.plugins.koin)
 	alias(libs.plugins.paperweight)
+	alias(libs.plugins.resource.factory)
 	`maven-publish`
 }
 
@@ -30,14 +34,16 @@ dependencies {
 	api(libs.koin)
 }
 
-tasks.processResources {
-	val properties = mapOf(
-		"version" to version.toString(),
-		"api" to paperweight.minecraftVersion.get()
-	)
-	inputs.properties(properties)
-	filteringCharset = "UTF-8"
-	filesMatching("paper-plugin.yml") { expand(properties) }
+paperPluginYaml {
+	main = "com.github.matin2.mcore.MCore"
+	loader = "com.github.matin2.mcore.MCoreLoader"
+	authors.add("Matin3000")
+	apiVersion = paperweight.minecraftVersion.get()
+	load = STARTUP
+	dependencies {
+		server("packetevents", load = BEFORE, required = false)
+		server("SkinsRestorer", load = BEFORE, required = false)
+	}
 }
 
 java {
