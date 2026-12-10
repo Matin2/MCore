@@ -12,7 +12,7 @@ skinsrestorer = "15.12.6"
 resource-factory = "1.5.0"
 #koin
 koin = "4.2.2"
-koin-plugin = "1.2.3"
+koin-plugin = "1.2.4"
 
 [libraries]
 koin = { module = "io.insert-koin:koin-core", version.ref = "koin" }
