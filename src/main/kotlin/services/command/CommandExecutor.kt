@@ -5,7 +5,9 @@ import com.mojang.brigadier.Command
 import com.mojang.brigadier.exceptions.CommandSyntaxException
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
 import io.papermc.paper.command.brigadier.MessageComponentSerializer
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.command.BlockCommandSender
@@ -66,6 +68,8 @@ class CommandExecutor internal constructor() {
 		getScope()?.launch(executor.context) {
 			try {
 				executor.block(CommandContext(context))
+			} catch (e: CancellationException) {
+				ensureActive()
 			} catch (e: CommandSyntaxException) {
 				context.source.sender.sendMessage(
 					e.componentMessage() ?: component(e.rawMessage.string, NamedTextColor.RED)

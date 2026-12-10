@@ -28,7 +28,7 @@ class CommandArgument<T : Any> internal constructor(
 		}
 	}
 	
-	fun suggests(nothing: Nothing?) {
+	fun suggestsNothing() {
 		builder.suggests { _, _ -> Suggestions.empty() }
 	}
 }

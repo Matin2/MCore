@@ -13,6 +13,7 @@ import org.bukkit.inventory.ItemStack
 import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.time.Duration.Companion.milliseconds
+import com.github.retrooper.packetevents.protocol.item.ItemStack as PacketItem
 
 internal data class SearchEntry(val page: Int = 0, val input: String? = null)
 
@@ -46,24 +47,25 @@ internal suspend fun SearchMenu<*>.handlePageChange(entries: SearchEntries, hasN
 
 @OptIn(ExperimentalAtomicApi::class)
 context(menu: SearchMenu<T>)
-internal suspend fun <T : Any> SearchEntries.handle(hasNextPage: AtomicBoolean): Nothing = collectLatest { entry ->
-	val input = if (entry.input == null) {
-		val initialContent = List(39) {
-			when (it) {
-				0 -> searchItem
-				34 -> searchCloseItem
-				else -> EMPTY
+internal suspend fun <T : Any> SearchEntries.handle(hasNextPage: AtomicBoolean): Nothing =
+	collectLatest { (page, input) ->
+		val input = if (input == null) {
+			val initialContent = List(39) {
+				when (it) {
+					0 -> searchItem
+					34 -> searchCloseItem
+					else -> EMPTY
+				}
 			}
+			val packet = WrapperPlayServerWindowItems(SEARCH_WINDOW_ID, 0, initialContent, EMPTY)
+			menu.owner.sendPacket(packet)
+			""
+		} else input
+		menu.items(input).currentPage(page, hasNextPage).collect { [slot, item] ->
+			val packet = WrapperPlayServerSetSlot(SEARCH_WINDOW_ID, 0, slot, item)
+			menu.owner.sendPacket(packet)
 		}
-		val packet = WrapperPlayServerWindowItems(SEARCH_WINDOW_ID, 0, initialContent, EMPTY)
-		menu.owner.sendPacket(packet)
-		""
-	} else entry.input
-	menu.items(input).currentPage(entry.page, hasNextPage).collect { [slot, item] ->
-		val packet = WrapperPlayServerSetSlot(SEARCH_WINDOW_ID, 0, slot, item)
-		menu.owner.sendPacket(packet)
 	}
-}
 
 @OptIn(ExperimentalAtomicApi::class)
 context(menu: SearchMenu<T>)
@@ -71,21 +73,21 @@ private fun <T : Any> Flow<T>.currentPage(page: Int, hasNextPage: AtomicBoolean)
 	var size = 0
 	var hadNextPage = false
 	emit(30 to if (page > 0) prevSearchPageItem else EMPTY)
-	withIndex().drop(page * 27).take(28).collect {
-		if (it.index == 27) {
+	withIndex().drop(page * 27).take(28).collect { (index, value) ->
+		if (index == 27) {
 			hadNextPage = true
 			return@collect
 		}
-		val slot = it.index + 3
-		menu.pageContent[slot] = it.value
-		emit(slot to SpigotConversionUtil.fromBukkitItemStack(menu.transform(it.value)))
+		val slot = index + 3
+		menu.pageContent[slot] = value
+		emit(slot to SpigotConversionUtil.fromBukkitItemStack(menu.transform(value)))
 		size++
 	}
 	hasNextPage.store(hadNextPage)
 	emit(38 to if (hadNextPage) nextSearchPageItem else EMPTY)
 	repeat(27 - size) {
 		val slot = it + 3 + size
-		emit(slot to EMPTY)
+		emit(slot to PacketItem.EMPTY)
 		menu.pageContent.remove(slot)
 	}
 }

@@ -24,7 +24,7 @@ internal object KoinService {
 			modules(module { single { plugin } binds [KotlinPlugin::class, clazz] })
 			config()()
 		}
-		koins[requireNotNull(clazz::class.qualifiedName) { "The plugin class is invalid" }] = app
+		koins[requireNotNull(clazz.qualifiedName) { "The plugin class is invalid" }] = app
 		return app.koin
 	}
 	

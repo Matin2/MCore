@@ -17,7 +17,7 @@ import org.bukkit.inventory.ItemStack
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-@Suppress("unused", "UnstableApiUsage", "NOTHING_TO_INLINE")
+@Suppress("unused", "NOTHING_TO_INLINE")
 object PacketService : KoinComponent {
 	
 	private val packetEvents: PacketEventsHook by inject()

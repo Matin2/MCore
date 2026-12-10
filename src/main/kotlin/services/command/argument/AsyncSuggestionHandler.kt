@@ -10,7 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.consumeEach
+import kotlinx.coroutines.channels.toList
 import kotlinx.coroutines.launch
 import org.bukkit.command.CommandSender
 import java.util.concurrent.CompletableFuture
@@ -31,15 +31,15 @@ internal object AsyncSuggestionHandler {
 		suggestions[sender]?.cancel()
 		val suggestion = launch {
 			val channel = Channel<Suggestion>(10)
-			val ctx = CommandSuggestion(channel, context, builder)
+			val suggestion = CommandSuggestion(channel, context, builder)
 			launch(Dispatchers.Bukkit + extraContext) {
 				try {
-					ctx.block()
+					suggestion.block()
 				} finally {
 					channel.close()
 				}
 			}
-			val suggestions = buildList { channel.consumeEach { add(it) } }
+			val suggestions = channel.toList()
 			future.complete(Suggestions.create(builder.input, suggestions))
 		}
 		suggestions[sender] = suggestion
