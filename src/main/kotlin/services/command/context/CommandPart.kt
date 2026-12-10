@@ -5,7 +5,8 @@ import com.github.matin2.mcore.services.command.CommandDsl
 import com.github.matin2.mcore.services.command.CommandExecutor
 import com.github.matin2.mcore.services.command.CommandRequirement
 import com.github.matin2.mcore.services.command.argument.ArgumentHolder
-import com.github.matin2.mcore.services.command.execution.CommandExecution
+import com.github.matin2.mcore.services.command.argument.ArgumentHolderImp
+import com.github.matin2.mcore.services.command.execution.CommandNest
 import com.mojang.brigadier.arguments.ArgumentType
 import com.mojang.brigadier.builder.ArgumentBuilder
 import io.papermc.paper.command.brigadier.CommandSourceStack
@@ -17,7 +18,6 @@ sealed class CommandPart<Builder : ArgumentBuilder<CommandSourceStack, Builder>>
 	
 	private typealias LiteralBlock = CommandLiteral.() -> Unit
 	private typealias ArgumentBlock<T> = CommandArgument<T>.(argument: ArgumentHolder<T>) -> Unit
-	private typealias ExecutionBlock = CommandExecution.() -> Unit
 	
 	protected abstract val builder: Builder
 	internal abstract val scope: CommandCoroutineScope
@@ -48,13 +48,13 @@ sealed class CommandPart<Builder : ArgumentBuilder<CommandSourceStack, Builder>>
 	
 	fun <T : Any> argument(name: String, type: ArgumentType<T>, block: ArgumentBlock<T>) {
 		val context = CommandArgument(name, type, scope)
-		context.block(ArgumentHolder(name))
+		context.block(ArgumentHolderImp(name))
 		builder.then(context.finalize())
 	}
 	
-	fun execution(block: ExecutionBlock) {
-		val execution = CommandExecution(scope)
-		execution.block()
-		execution addTo builder
+	fun nested(block: CommandNest.() -> Unit) {
+		val nest = CommandNest(scope)
+		nest.block()
+		nest addTo builder
 	}
 }

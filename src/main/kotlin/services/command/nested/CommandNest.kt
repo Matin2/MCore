@@ -6,9 +6,9 @@ import com.mojang.brigadier.builder.ArgumentBuilder
 import io.papermc.paper.command.brigadier.CommandSourceStack
 
 @Suppress("unused")
-class CommandExecution internal constructor(private val scope: CommandCoroutineScope) {
+class CommandNest internal constructor(private val scope: CommandCoroutineScope) {
 	
-	val argument = ExecutionArgument(scope)
+	val argument = ArgumentNest(scope)
 	val executes = CommandExecutor()
 	
 	internal infix fun addTo(builder: ArgumentBuilder<CommandSourceStack, *>) {
