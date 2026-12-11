@@ -20,12 +20,14 @@ open class CommandContext internal constructor(@Internal val context: BackedCont
 	inline operator fun <reified T : Any> ArgumentHolder<T>.invoke(): T = context.getArgument(name, T::class.java)
 	inline operator fun <reified T : Any> ArgumentHolder<T>.getValue(thisRef: T?, property: KProperty<*>) = invoke()
 	
+	@JvmName("invokeOptional")
 	inline operator fun <reified T : Any> ArgumentHolder<T?>.invoke() = try {
 		context.getArgument(name, T::class.java)
 	} catch (_: IllegalArgumentException) {
 		null
 	}
 	
+	@JvmName("invokeOptional")
 	inline operator fun <reified T : Any> ArgumentHolder<T?>.invoke(default: T): T = try {
 		context.getArgument(name, T::class.java)
 	} catch (_: IllegalArgumentException) {
@@ -38,6 +40,7 @@ open class CommandContext internal constructor(@Internal val context: BackedCont
 		block()
 	}
 	
+	@JvmName("getOptionalValue")
 	inline operator fun <reified T : Any> ArgumentHolder<T?>.getValue(thisRef: T?, property: KProperty<*>) = invoke()
 	
 	inline fun fail(message: Component): Nothing =
