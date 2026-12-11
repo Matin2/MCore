@@ -1,4 +1,4 @@
-package com.github.matin2.mcore.services.command.execution
+package com.github.matin2.mcore.services.command.nested
 
 import com.github.matin2.mcore.services.command.CommandArgumentBuilder
 import com.github.matin2.mcore.services.command.CommandCoroutineScope
@@ -17,15 +17,20 @@ class NestedArgument<T>(
 	private val scope: CommandCoroutineScope
 ) : ArgumentHolder<T> {
 	
-	fun suggests(context: CoroutineContext = EmptyCoroutineContext, block: suspend CommandSuggestion.() -> Unit) {
+	fun suggests(
+		context: CoroutineContext = EmptyCoroutineContext,
+		block: suspend CommandSuggestion.() -> Unit
+	): NestedArgument<T> {
 		builder.suggests { commandContext, builder ->
 			val future = CompletableFuture<Suggestions>()
 			scope()?.suggest(future, commandContext, builder, context, block) ?: error("Scope is unavailable")
 			future
 		}
+		return this
 	}
 	
-	fun suggestsNothing() {
+	fun suggestsNothing(): NestedArgument<T> {
 		builder.suggests { _, _ -> Suggestions.empty() }
+		return this
 	}
 }

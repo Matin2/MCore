@@ -1,4 +1,4 @@
-package com.github.matin2.mcore.services.command.execution
+package com.github.matin2.mcore.services.command.nested
 
 import com.github.matin2.mcore.services.command.CommandArgumentBuilder
 import com.github.matin2.mcore.services.command.CommandCoroutineScope

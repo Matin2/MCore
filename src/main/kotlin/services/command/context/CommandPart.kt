@@ -6,7 +6,7 @@ import com.github.matin2.mcore.services.command.CommandExecutor
 import com.github.matin2.mcore.services.command.CommandRequirement
 import com.github.matin2.mcore.services.command.argument.ArgumentHolder
 import com.github.matin2.mcore.services.command.argument.ArgumentHolderImp
-import com.github.matin2.mcore.services.command.execution.CommandNest
+import com.github.matin2.mcore.services.command.nested.CommandNest
 import com.mojang.brigadier.arguments.ArgumentType
 import com.mojang.brigadier.builder.ArgumentBuilder
 import io.papermc.paper.command.brigadier.CommandSourceStack
