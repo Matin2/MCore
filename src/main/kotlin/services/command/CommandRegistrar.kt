@@ -5,6 +5,7 @@ import com.github.matin2.mcore.services.plugin.Bukkit
 import com.github.matin2.mcore.services.plugin.KotlinPlugin
 import com.mojang.brigadier.tree.LiteralCommandNode
 import io.papermc.paper.command.brigadier.CommandSourceStack
+import io.papermc.paper.plugin.lifecycle.event.LifecycleEventManager
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,14 +17,22 @@ class CommandRegistrar internal constructor(
 	internal val node: LiteralCommandNode<CommandSourceStack>
 ) {
 	
-	@Suppress("unused")
-	fun register(plugin: KotlinPlugin) {
+	fun register(lifecycleManager: LifecycleEventManager<*>) {
+		lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) { commands ->
+			commands.registrar().register(node, root.getDescription(), root.aliases)
+		}
+	}
+	
+	fun enable(plugin: KotlinPlugin) {
 		root._scope = CoroutineScope(
 			plugin.coroutineContext + SupervisorJob(plugin.coroutineContext.job) + Dispatchers.Bukkit
 		)
-		plugin.lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) { commands ->
-			commands.registrar().register(node, root.getDescription(), root.aliases)
-		}
+	}
+	
+	@Suppress("unused")
+	fun registerEnabled(plugin: KotlinPlugin) {
+		enable(plugin)
+		register(plugin.lifecycleManager)
 	}
 }
 
