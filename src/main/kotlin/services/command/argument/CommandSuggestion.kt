@@ -4,6 +4,7 @@ package com.github.matin2.mcore.services.command.argument
 
 import com.github.matin2.mcore.services.command.CommandContext
 import com.github.matin2.mcore.services.command.CommandDsl
+import com.github.matin2.mcore.services.command.PaperCommandContext
 import com.mojang.brigadier.context.StringRange
 import com.mojang.brigadier.suggestion.Suggestion
 import com.mojang.brigadier.suggestion.SuggestionsBuilder
@@ -13,15 +14,16 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import net.kyori.adventure.text.Component
-import com.mojang.brigadier.context.CommandContext as BackedContext
 
 @CommandDsl
 class CommandSuggestion internal constructor(
 	private val channel: Channel<Suggestion>,
-	context: BackedContext<CommandSourceStack>,
+	override val paperContext: PaperCommandContext,
 	builder: SuggestionsBuilder
-) : CommandContext(context) {
+) : CommandContext {
 	
+	inline val source: CommandSourceStack get() = paperContext.source
+	inline val input: String get() = paperContext.input
 	val remaining: String = builder.remaining
 	val start: Int = builder.start
 	private val range = StringRange.between(start, builder.input.length)

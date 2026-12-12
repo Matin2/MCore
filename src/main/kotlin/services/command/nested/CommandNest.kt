@@ -8,13 +8,12 @@ import io.papermc.paper.command.brigadier.CommandSourceStack
 
 @Suppress("unused")
 @CommandDsl
-class CommandNest internal constructor(private val scope: CommandCoroutineScope) {
+class CommandNest internal constructor(private val scope: CommandCoroutineScope) : CommandExecutor() {
 	
 	val argument = ArgumentNest(scope)
-	val executes = CommandExecutor()
 	
 	internal infix fun addTo(builder: ArgumentBuilder<CommandSourceStack, *>) {
-		val execution = executes.build(scope)
+		val execution = buildCommand(scope)
 		val final = argument.list.ifEmpty {
 			builder.executes(execution)
 			return

@@ -3,88 +3,59 @@ package com.github.matin2.mcore.services.command
 import com.github.matin2.mcore.utils.component.component
 import com.mojang.brigadier.Command
 import com.mojang.brigadier.exceptions.CommandSyntaxException
-import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
-import io.papermc.paper.command.brigadier.MessageComponentSerializer
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
-import net.kyori.adventure.text.format.NamedTextColor
-import org.bukkit.command.BlockCommandSender
-import org.bukkit.command.ConsoleCommandSender
-import org.bukkit.entity.Entity
-import org.bukkit.entity.Player
+import org.bukkit.command.CommandSender
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.reflect.KClass
+import kotlin.reflect.full.isSubclassOf
 
-@Suppress("unused", "NOTHING_TO_INLINE")
-class CommandExecutor internal constructor() {
+@Suppress("unused")
+abstract class CommandExecutor {
 	
-	private typealias ExecutionBlock = suspend CommandContext.() -> Unit
-	private typealias SourcedExecutionBlock<Source> = suspend CommandContext.(Source) -> Unit
+	@PublishedApi
+	internal val executions = HashMap<KClass<out CommandSender>, Execution>()
 	
-	private val executors = HashSet<Single>()
-	
-	operator fun invoke(
+	inline fun executes(
 		context: CoroutineContext = EmptyCoroutineContext,
-		condition: CommandSourcePredicate = { true },
-		block: ExecutionBlock
+		crossinline block: ExecutionBlock<CommandSender>
 	) {
-		executors += Single(context, condition, block)
+		executions[CommandSender::class] = Execution(context) { block(source.executor ?: source.sender) }
 	}
 	
-	inline fun player(
+	inline fun <reified Sender : CommandSender> executes(
 		context: CoroutineContext = EmptyCoroutineContext,
-		crossinline condition: CommandSourcePredicate = { true },
-		crossinline block: SourcedExecutionBlock<Player>
-	) = entity(context, condition, block)
-	
-	inline fun console(
-		context: CoroutineContext = EmptyCoroutineContext,
-		crossinline condition: CommandSourcePredicate = { true },
-		crossinline block: SourcedExecutionBlock<ConsoleCommandSender>
-	) = invoke(context, { sender is ConsoleCommandSender && condition() }) {
-		block(source.sender as ConsoleCommandSender)
+		crossinline block: ExecutionBlock<Sender>
+	) {
+		executions[Sender::class] = Execution(context) {
+			val sender = source.executor ?: source.sender
+			block(sender as Sender)
+		}
 	}
 	
-	inline fun block(
-		context: CoroutineContext = EmptyCoroutineContext,
-		crossinline condition: CommandSourcePredicate = { true },
-		crossinline block: SourcedExecutionBlock<BlockCommandSender>
-	) = invoke(context, { sender is BlockCommandSender && condition() }) {
-		block(source.sender as BlockCommandSender)
-	}
-	
-	inline fun <reified E : Entity> entity(
-		context: CoroutineContext = EmptyCoroutineContext,
-		crossinline condition: CommandSourcePredicate = { true },
-		crossinline block: SourcedExecutionBlock<E>
-	) = invoke(context, { executor is E && condition() }) { block(source.executor as E) }
-	
-	internal inline fun build(crossinline getScope: () -> CoroutineScope?) = Command { context ->
-		val executor = executors.find { it.condition(context.source) } ?: throw SimpleCommandExceptionType(
-			MessageComponentSerializer.message().serialize(component("You can't execute this command"))
-		).create()
-		getScope()?.launch(executor.context) {
+	protected fun buildCommand(scope: CommandCoroutineScope) = Command<CommandSourceStack> { context ->
+		val executor = executions.firstNotNullOfOrNull { [senderType, execution] ->
+			val sender = context.source.executor ?: context.source.sender
+			execution.takeIf { sender::class.isSubclassOf(senderType) }
+		} ?: return@Command 0
+		scope()?.launch(executor.context) {
 			try {
-				executor.block(CommandContext(context))
-			} catch (e: CancellationException) {
+				executor.block(CommandExecution(context))
+			} catch (_: CancellationException) {
 				ensureActive()
 			} catch (e: CommandSyntaxException) {
-				context.source.sender.sendMessage(
-					e.componentMessage() ?: component(e.rawMessage.string, NamedTextColor.RED)
-				)
+				context.source.sendFailure(e.componentMessage() ?: component(e.rawMessage.string))
 			} catch (e: Exception) {
-				context.source.sender.sendMessage(component("Failed to execute command.", NamedTextColor.RED))
+				context.source.sendFailure(component("Failed to execute command."))
 				e.printStackTrace()
 			}
 		}
 		1
 	}
 	
-	internal data class Single(
-		val context: CoroutineContext,
-		val condition: CommandSourcePredicate,
-		val block: ExecutionBlock
-	)
+	@PublishedApi
+	internal data class Execution(val context: CoroutineContext, val block: suspend CommandExecution.() -> Unit)
 }
