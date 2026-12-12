@@ -15,9 +15,9 @@ public final class MCoreLoader implements PluginLoader {
     public void classloader(@NonNull PluginClasspathBuilder classpathBuilder) {
         MavenLibraryResolver resolver = new MavenLibraryResolver();
         resolver.addRepository(new RemoteRepository.Builder("central", "default", "https://maven.myket.ir/").build());
-        var kotlin = "2.4.20-Beta2";
+        var kotlin = "2.5.0";
         var kotlinxCoroutines = "1.11.0";
-        var kotlinxSerialization = "1.11.0";
+        var kotlinxSerialization = "1.13.0";
         var koin = "4.2.2";
         for (String library : new String[]{
                 "org.jetbrains.kotlin:kotlin-stdlib:%s".formatted(kotlin),
