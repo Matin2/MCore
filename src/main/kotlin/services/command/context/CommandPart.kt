@@ -10,7 +10,6 @@ import com.github.matin2.mcore.services.command.nested.CommandNest
 import com.mojang.brigadier.arguments.ArgumentType
 import com.mojang.brigadier.builder.ArgumentBuilder
 import io.papermc.paper.command.brigadier.CommandSourceStack
-import io.papermc.paper.command.brigadier.Commands
 
 @CommandDsl
 @Suppress("NOTHING_TO_INLINE", "unused")
@@ -27,24 +26,20 @@ sealed class CommandPart<Builder : ArgumentBuilder<CommandSourceStack, Builder>>
 	
 	internal open fun finalize() = requires.addTo(builder).executes(executes.build(scope))
 	
-	fun literal(name: String, aliases: Collection<String>, block: LiteralBlock) {
-		val context = object : CommandLiteral(name, aliases) {
+	fun literal(aliases: Collection<String>, block: LiteralBlock) = aliases.forEach {
+		val literal = object : CommandLiteral(it) {
 			override val scope = this@CommandPart.scope
 		}
-		context.block()
-		val node = context.finalize().build()
-		builder.then(node)
-		context.aliases.forEach { builder.then(Commands.literal(it).redirect(node)) }
+		literal.block()
+		builder.then(literal.finalize().build())
 	}
 	
 	inline fun literal(name: String, vararg aliases: String, noinline block: LiteralBlock) =
-		literal(name, aliases.toList(), block)
+		literal(aliases.toMutableList().apply { addFirst(name) }, block)
 	
-	inline operator fun String.invoke(vararg aliases: String, noinline block: LiteralBlock) =
-		literal(this, aliases = aliases, block)
+	inline operator fun String.invoke(noinline block: LiteralBlock) = literal([this], block)
 	
-	inline operator fun Collection<String>.invoke(noinline block: LiteralBlock) =
-		literal(first(), drop(1), block)
+	inline operator fun Collection<String>.invoke(noinline block: LiteralBlock) = literal(this, block)
 	
 	fun <T : Any> argument(name: String, type: ArgumentType<T>, block: ArgumentBlock<T>) {
 		val context = CommandArgument(name, type, scope)

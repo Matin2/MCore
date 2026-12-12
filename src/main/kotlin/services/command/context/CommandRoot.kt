@@ -7,8 +7,8 @@ import kotlinx.coroutines.CoroutineScope
 @Suppress("NOTHING_TO_INLINE", "unused")
 class CommandRoot internal constructor(
 	name: String,
-	aliases: Collection<String>
-) : CommandLiteral(name, aliases) {
+	internal val aliases: Collection<String>
+) : CommandLiteral(name) {
 	
 	override val builder: CommandLiteralBuilder = Commands.literal(name)
 	
