@@ -4,11 +4,11 @@ package com.github.matin2.mcore.services.command.argument
 
 import com.github.matin2.mcore.services.command.CommandContext
 import com.github.matin2.mcore.services.command.CommandDsl
+import com.github.matin2.mcore.services.command.CommandSource
 import com.github.matin2.mcore.services.command.PaperCommandContext
 import com.mojang.brigadier.context.StringRange
 import com.mojang.brigadier.suggestion.Suggestion
 import com.mojang.brigadier.suggestion.SuggestionsBuilder
-import io.papermc.paper.command.brigadier.CommandSourceStack
 import io.papermc.paper.command.brigadier.MessageComponentSerializer
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
@@ -22,7 +22,7 @@ class CommandSuggestion internal constructor(
 	builder: SuggestionsBuilder
 ) : CommandContext {
 	
-	inline val source: CommandSourceStack get() = paperContext.source
+	val source: CommandSource = CommandSource(paperContext.source)
 	inline val input: String get() = paperContext.input
 	val remaining: String = builder.remaining
 	val start: Int = builder.start
