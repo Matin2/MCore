@@ -1,5 +1,7 @@
-package com.github.matin2.mcore.services.command
+package com.github.matin2.mcore.services.command.execution
 
+import com.github.matin2.mcore.services.command.CommandCoroutineScope
+import com.github.matin2.mcore.services.command.ExecutionBlock
 import com.github.matin2.mcore.utils.component.component
 import com.mojang.brigadier.Command
 import com.mojang.brigadier.exceptions.CommandSyntaxException

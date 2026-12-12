@@ -1,15 +1,13 @@
-package com.github.matin2.mcore.services.command
+package com.github.matin2.mcore.services.command.execution
 
+import com.github.matin2.mcore.services.command.CommandContext
+import com.github.matin2.mcore.services.command.CommandDsl
+import com.github.matin2.mcore.services.command.PaperCommandContext
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import io.papermc.paper.command.brigadier.MessageComponentSerializer
 import net.kyori.adventure.text.Component
 
-
-interface CommandContext {
-	
-	val paperContext: PaperCommandContext
-}
 
 @JvmInline
 @CommandDsl
