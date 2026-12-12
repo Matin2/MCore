@@ -5,7 +5,6 @@ package com.github.matin2.mcore.services.plugin
 import kotlinx.coroutines.*
 import org.bukkit.Bukkit
 import org.bukkit.plugin.Plugin
-import java.util.concurrent.Executor
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.resume
 
@@ -15,18 +14,18 @@ val Dispatchers.Bukkit: CoroutineDispatcher get() = BukkitDispatcher
 @OptIn(InternalCoroutinesApi::class)
 internal object BukkitDispatcher : CoroutineDispatcher(), Delay {
 	
-	private lateinit var executor: Executor
+	private val scheduler = Bukkit.getScheduler()
 	private lateinit var plugin: Plugin
 	
 	override fun isDispatchNeeded(context: CoroutineContext) = !Bukkit.isPrimaryThread()
 	
-	override fun dispatch(context: CoroutineContext, block: Runnable) = executor.execute(block)
+	override fun dispatch(context: CoroutineContext, block: Runnable) {
+		val task = scheduler.runTask(plugin, block)
+		context.job.invokeOnCompletion { if (it != null) task.cancel() }
+	}
 	
 	override fun scheduleResumeAfterDelay(timeMillis: Long, continuation: CancellableContinuation<Unit>) {
-		val task = Bukkit.getScheduler().runTaskLater(
-			plugin, Runnable { continuation.resume(Unit) },
-			(timeMillis / 50).coerceAtLeast(1L)
-		)
+		val task = scheduler.runTaskLater(plugin, Runnable { continuation.resume(Unit) }, timeMillis / 50)
 		continuation.invokeOnCancellation { task.cancel() }
 	}
 	
@@ -35,16 +34,11 @@ internal object BukkitDispatcher : CoroutineDispatcher(), Delay {
 		block: Runnable,
 		context: CoroutineContext
 	): DisposableHandle {
-		val task = Bukkit.getScheduler().runTaskLater(
-			plugin,
-			block,
-			(timeMillis / 50).coerceAtLeast(1L)
-		)
+		val task = scheduler.runTaskLater(plugin, block, timeMillis / 50)
 		return DisposableHandle { task.cancel() }
 	}
 	
 	fun Plugin.initBukkitDispatcher() {
 		plugin = this
-		executor = Bukkit.getScheduler().getMainThreadExecutor(this)
 	}
 }
