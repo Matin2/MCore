@@ -14,4 +14,3 @@ internal typealias CommandCoroutineScope = () -> CoroutineScope?
 
 internal typealias PaperCommandContext = CommandContext<CommandSourceStack>
 internal typealias ExecutionBlock<Sender> = suspend CommandExecution.(Sender) -> Unit
-internal typealias CommandSourcePredicate = @CommandDsl CommandSourceStack.() -> Boolean

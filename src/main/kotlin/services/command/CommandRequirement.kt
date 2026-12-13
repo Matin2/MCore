@@ -8,14 +8,17 @@ import java.util.function.Predicate
 @Suppress("unused", "NOTHING_TO_INLINE")
 class CommandRequirement {
 	
-	private lateinit var requirement: Predicate<CommandSourceStack>
+	private typealias SourcePredicate = CommandSource.() -> Boolean
 	
-	operator fun invoke(predicate: CommandSourcePredicate) {
-		requirement = Predicate(predicate)
+	@PublishedApi
+	internal lateinit var requirement: Predicate<CommandSourceStack>
+	
+	inline operator fun invoke(crossinline predicate: SourcePredicate) {
+		requirement = Predicate { predicate.invoke(CommandSource(it)) }
 	}
 	
-	infix fun restricted(predicate: CommandSourcePredicate) {
-		requirement = Commands.restricted(predicate)
+	inline infix fun restricted(crossinline predicate: SourcePredicate) {
+		requirement = Commands.restricted { predicate.invoke(CommandSource(it)) }
 	}
 	
 	internal fun <Builder : ArgumentBuilder<CommandSourceStack, Builder>> addTo(builder: Builder): Builder =

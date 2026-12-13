@@ -6,6 +6,7 @@ import org.bukkit.command.CommandSender
 
 @Suppress("unused")
 @JvmInline
+@CommandDsl
 value class CommandSource(val paperSource: CommandSourceStack) {
 	
 	val location: Location get() = paperSource.location
