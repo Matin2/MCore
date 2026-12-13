@@ -9,6 +9,7 @@ import com.github.matin2.mcore.services.command.argument.ArgumentHolder
 import com.github.matin2.mcore.services.command.argument.AsyncSuggestionHandler.suggest
 import com.github.matin2.mcore.services.command.argument.CommandSuggestion
 import com.mojang.brigadier.suggestion.Suggestions
+import io.papermc.paper.command.brigadier.argument.resolvers.ArgumentResolver
 import java.util.concurrent.CompletableFuture
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
@@ -57,4 +58,18 @@ class OptionalArgument<T : Any>(
 	} catch (_: IllegalArgumentException) {
 		default
 	}
+}
+
+context(context: CommandContext)
+inline operator fun <reified R : ArgumentResolver<T>, T : Any> OptionalArgument<R>.invoke(): T? = try {
+	context.paperContext.getArgument(name, R::class.java).resolve(context.paperContext.source)
+} catch (_: IllegalArgumentException) {
+	null
+}
+
+context(context: CommandContext)
+inline operator fun <reified R : ArgumentResolver<T>, T : Any> OptionalArgument<R>.invoke(default: T): T = try {
+	context.paperContext.getArgument(name, R::class.java).resolve(context.paperContext.source)
+} catch (_: IllegalArgumentException) {
+	default
 }
