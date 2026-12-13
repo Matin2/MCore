@@ -23,7 +23,9 @@ sealed class CommandPart<Builder : ArgumentBuilder<CommandSourceStack, Builder>>
 	
 	val requires = CommandRequirement()
 	
-	internal open fun finalize() = requires.addTo(builder).executes(buildCommand(scope))
+	internal open fun finalize() = requires.addTo(builder).apply {
+		if (executions.isNotEmpty()) executes(buildCommand(scope))
+	}
 	
 	private fun literal(aliases: Collection<String>, block: LiteralBlock) = aliases.forEach {
 		val literal = object : CommandLiteral(it) {

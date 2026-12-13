@@ -1,7 +1,6 @@
 package com.github.matin2.mcore.services.command.execution
 
 import com.github.matin2.mcore.services.command.CommandCoroutineScope
-import com.github.matin2.mcore.services.command.ExecutionBlock
 import com.github.matin2.mcore.utils.component.component
 import com.mojang.brigadier.Command
 import com.mojang.brigadier.exceptions.CommandSyntaxException
@@ -21,21 +20,15 @@ abstract class CommandExecutor {
 	@PublishedApi
 	internal val executions = HashMap<KClass<out CommandSender>, Execution>()
 	
-	inline fun executes(
-		context: CoroutineContext = EmptyCoroutineContext,
-		crossinline block: ExecutionBlock<CommandSender>
-	) {
-		executions[CommandSender::class] = Execution(context) { block(source.executor ?: source.sender) }
+	fun executes(context: CoroutineContext = EmptyCoroutineContext, block: CommandExecution.() -> Unit) {
+		executions[CommandSender::class] = Execution(context, block)
 	}
 	
 	inline fun <reified Sender : CommandSender> executes(
 		context: CoroutineContext = EmptyCoroutineContext,
-		crossinline block: ExecutionBlock<Sender>
+		crossinline block: CommandExecution.(Sender) -> Unit
 	) {
-		executions[Sender::class] = Execution(context) {
-			val sender = source.executor ?: source.sender
-			block(sender as Sender)
-		}
+		executions[Sender::class] = Execution(context) { block(source.sender as Sender) }
 	}
 	
 	protected fun buildCommand(scope: CommandCoroutineScope) = Command<CommandSourceStack> { context ->

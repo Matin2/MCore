@@ -13,7 +13,7 @@ import java.util.concurrent.CompletableFuture
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 
-class NestedArgument<T>(
+open class NestedArgument<T : Any>(
 	override val name: String,
 	private val builder: CommandArgumentBuilder<*>,
 	private val scope: CommandCoroutineScope
@@ -37,23 +37,24 @@ class NestedArgument<T>(
 	}
 }
 
-context(context: CommandContext)
-inline operator fun <reified T : Any> NestedArgument<T?>.invoke() = try {
-	context.paperContext.getArgument(name, T::class.java)
-} catch (_: IllegalArgumentException) {
-	null
-}
-
-context(context: CommandContext)
-inline operator fun <reified T : Any> NestedArgument<T?>.invoke(default: T): T = try {
-	context.paperContext.getArgument(name, T::class.java)
-} catch (_: IllegalArgumentException) {
-	default
-}
-
-context(context: CommandContext)
-inline fun <reified T : Any> NestedArgument<T?>.orElse(block: () -> T): T = try {
-	context.paperContext.getArgument(name, T::class.java)
-} catch (_: IllegalArgumentException) {
-	block()
+class OptionalArgument<T : Any>(
+	name: String,
+	builder: CommandArgumentBuilder<*>,
+	scope: CommandCoroutineScope,
+	private val clazz: Class<T>
+) : NestedArgument<T>(name, builder, scope) {
+	
+	context(context: CommandContext)
+	operator fun invoke(): T? = try {
+		context.paperContext.getArgument(name, clazz)
+	} catch (_: IllegalArgumentException) {
+		null
+	}
+	
+	context(context: CommandContext)
+	operator fun invoke(default: T): T = try {
+		context.paperContext.getArgument(name, clazz)
+	} catch (_: IllegalArgumentException) {
+		default
+	}
 }

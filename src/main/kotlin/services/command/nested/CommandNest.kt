@@ -17,9 +17,7 @@ class CommandNest internal constructor(private val scope: CommandCoroutineScope)
 		val final = argument.list.ifEmpty {
 			builder.executes(execution)
 			return
-		}.apply {
-			last().executes(execution)
-		}.reduceRightIndexed { index, current, next ->
+		}.apply { last().executes(execution) }.reduceRightIndexed { index, current, next ->
 			current.then(next)
 			if (argument.optionalStart != -1 && index + 1 >= argument.optionalStart) current.executes(execution)
 			current

@@ -25,12 +25,16 @@ class ArgumentNest internal constructor(private val scope: CommandCoroutineScope
 		return NestedArgument(name, argument, scope)
 	}
 	
-	fun <T : Any> optional(name: String, type: ArgumentType<T>): NestedArgument<T?> {
+	@PublishedApi
+	internal fun <T : Any> optional(name: String, type: ArgumentType<T>, clazz: Class<T>): OptionalArgument<T> {
 		if (optionalStart == -1) optionalStart = list.size
 		val argument = Commands.argument(name, type)
 		list += argument
-		return NestedArgument(name, argument, scope)
+		return OptionalArgument(name, argument, scope, clazz)
 	}
+	
+	inline fun <reified T : Any> optional(name: String, type: ArgumentType<T>): OptionalArgument<T> =
+		optional(name, type, T::class.java)
 	
 	inline operator fun <T : Any> invoke(type: ArgumentType<T>): ReadOnlyProperty<Any?, NestedArgument<T>> {
 		var argument: NestedArgument<T>? = null
@@ -40,8 +44,8 @@ class ArgumentNest internal constructor(private val scope: CommandCoroutineScope
 		}
 	}
 	
-	inline fun <T : Any> optional(type: ArgumentType<T>): ReadOnlyProperty<Any?, NestedArgument<T?>> {
-		var argument: NestedArgument<T?>? = null
+	inline fun <reified T : Any> optional(type: ArgumentType<T>): ReadOnlyProperty<Any?, OptionalArgument<T>> {
+		var argument: OptionalArgument<T>? = null
 		return ReadOnlyProperty { ref, property ->
 			if (argument == null) argument = optional(property.name, type)
 			argument

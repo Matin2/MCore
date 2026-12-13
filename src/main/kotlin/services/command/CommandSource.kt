@@ -9,7 +9,7 @@ import org.bukkit.command.CommandSender
 @CommandDsl
 value class CommandSource(val paperSource: CommandSourceStack) {
 	
-	val location: Location get() = paperSource.location
-	val sender: CommandSender get() = paperSource.executor ?: paperSource.sender
-	val realSender: CommandSender get() = paperSource.sender
+	inline val location: Location get() = paperSource.location
+	inline val sender: CommandSender get() = paperSource.executor ?: paperSource.sender
+	inline val realSender: CommandSender get() = paperSource.sender
 }
