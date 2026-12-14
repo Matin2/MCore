@@ -44,6 +44,9 @@ class OptionalArgument<T : Any>(
 	scope: CommandCoroutineScope,
 ) : NestedArgument<T>(name, builder, scope)
 
+open class LiteralsArgument<T : Any>(override val name: String) : ArgumentHolder<T>
+class OptionalLiteralsArgument<T : Any>(name: String) : LiteralsArgument<T>(name)
+
 context(context: CommandContext)
 inline operator fun <reified T : Any> OptionalArgument<T>.invoke(): T? = try {
 	context.paperContext.getArgument(name, T::class.java)

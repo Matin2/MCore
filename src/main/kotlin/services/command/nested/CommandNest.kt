@@ -14,15 +14,18 @@ class CommandNest internal constructor(private val scope: CommandCoroutineScope)
 	
 	internal infix fun addTo(builder: ArgumentBuilder<CommandSourceStack, *>) {
 		val execution = buildCommand(scope)
-		val final = argument.list.ifEmpty {
+		val optionalStart = argument.optionalStart
+		val topArgument = argument.list.ifEmpty {
 			builder.executes(execution)
 			return
-		}.apply { last().executes(execution) }.reduceRightIndexed { index, current, next ->
-			current.then(next)
-			if (argument.optionalStart != -1 && index + 1 >= argument.optionalStart) current.executes(execution)
+		}.apply {
+			for (alias in last()) alias.builder.executes(execution)
+		}.reduceRightIndexed { index, current, next ->
+			for (currentAlias in current) for (nextAlias in next) currentAlias.then(nextAlias.builder)
+			if (optionalStart != -1 && index + 1 >= optionalStart) current.forEach { it.builder.executes(execution) }
 			current
 		}
-		builder.then(final)
-		if (argument.optionalStart == 0) builder.executes(execution)
+		for (alias in topArgument) builder.then(alias.builder)
+		if (optionalStart == 0) builder.executes(execution)
 	}
 }

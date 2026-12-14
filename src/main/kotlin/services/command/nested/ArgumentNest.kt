@@ -1,12 +1,11 @@
 package com.github.matin2.mcore.services.command.nested
 
-import com.github.matin2.mcore.services.command.CommandArgumentBuilder
 import com.github.matin2.mcore.services.command.CommandCoroutineScope
 import com.github.matin2.mcore.services.command.CommandDsl
 import com.github.matin2.mcore.services.command.argument.CommandSuggestion
 import com.mojang.brigadier.arguments.ArgumentType
 import io.papermc.paper.command.brigadier.Commands
-import kotlin.properties.ReadOnlyProperty
+import kotlin.enums.enumEntries
 
 @Suppress("unused", "NOTHING_TO_INLINE")
 @CommandDsl
@@ -14,14 +13,14 @@ class ArgumentNest internal constructor(private val scope: CommandCoroutineScope
 	
 	typealias SuggestionBlock<T> = suspend CommandSuggestion.(argument: NestedArgument<T>) -> Unit
 	
-	internal val list: List<CommandArgumentBuilder<*>>
+	internal val list: List<List<NestedBuilder>>
 		field = mutableListOf()
 	internal var optionalStart = -1
 		private set
 	
 	operator fun <T : Any> invoke(name: String, type: ArgumentType<T>): NestedArgument<T> {
 		val argument = Commands.argument(name, type)
-		list += argument
+		list += [NestedArgumentBuilder(argument)]
 		return NestedArgument(name, argument, scope)
 	}
 	
@@ -29,26 +28,35 @@ class ArgumentNest internal constructor(private val scope: CommandCoroutineScope
 	internal fun <T : Any> optional(name: String, type: ArgumentType<T>, clazz: Class<T>): OptionalArgument<T> {
 		if (optionalStart == -1) optionalStart = list.size
 		val argument = Commands.argument(name, type)
-		list += argument
+		list += [NestedArgumentBuilder(argument)]
 		return OptionalArgument(name, argument, scope)
 	}
 	
 	inline fun <reified T : Any> optional(name: String, type: ArgumentType<T>): OptionalArgument<T> =
 		optional(name, type, T::class.java)
 	
-	inline operator fun <T : Any> invoke(type: ArgumentType<T>): ReadOnlyProperty<Any?, NestedArgument<T>> {
-		var argument: NestedArgument<T>? = null
-		return ReadOnlyProperty { ref, property ->
-			if (argument == null) argument = invoke(property.name, type)
-			argument
-		}
+	@PublishedApi
+	internal fun <T : Any> literalsArg(name: String, vararg literals: String): LiteralsArgument<T> {
+		list += [NestedLiteralBuilder(Commands.literal(name))]
+		return LiteralsArgument(name)
 	}
 	
-	inline fun <reified T : Any> optional(type: ArgumentType<T>): ReadOnlyProperty<Any?, OptionalArgument<T>> {
-		var argument: OptionalArgument<T>? = null
-		return ReadOnlyProperty { ref, property ->
-			if (argument == null) argument = optional(property.name, type)
-			argument
-		}
+	inline fun literals(name: String, vararg literals: String) =
+		literalsArg<String>(name, literals = literals)
+	
+	inline fun <reified E : Enum<E>> literals(name: String) =
+		literalsArg<E>(name, literals = enumEntries<E>().map { it.name.lowercase() }.toTypedArray())
+	
+	@PublishedApi
+	internal fun <T : Any> optionalLiteralsArg(name: String, vararg literals: String): OptionalLiteralsArgument<T> {
+		if (optionalStart == -1) optionalStart = list.size
+		list += [NestedLiteralBuilder(Commands.literal(name))]
+		return OptionalLiteralsArgument(name)
 	}
+	
+	inline fun optionalLiterals(name: String, vararg literals: String) =
+		optionalLiteralsArg<String>(name, literals = literals)
+	
+	inline fun <reified E : Enum<E>> optionalLiterals(name: String) =
+		optionalLiteralsArg<E>(name, literals = enumEntries<E>().map { it.name.lowercase() }.toTypedArray())
 }
