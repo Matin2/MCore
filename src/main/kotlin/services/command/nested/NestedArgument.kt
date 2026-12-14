@@ -42,24 +42,23 @@ class OptionalArgument<T : Any>(
 	name: String,
 	builder: CommandArgumentBuilder<*>,
 	scope: CommandCoroutineScope,
-	private val clazz: Class<T>
-) : NestedArgument<T>(name, builder, scope) {
-	
-	context(context: CommandContext)
-	operator fun invoke(): T? = try {
-		context.paperContext.getArgument(name, clazz)
-	} catch (_: IllegalArgumentException) {
-		null
-	}
-	
-	context(context: CommandContext)
-	operator fun invoke(default: T): T = try {
-		context.paperContext.getArgument(name, clazz)
-	} catch (_: IllegalArgumentException) {
-		default
-	}
+) : NestedArgument<T>(name, builder, scope)
+
+context(context: CommandContext)
+inline operator fun <reified T : Any> OptionalArgument<T>.invoke(): T? = try {
+	context.paperContext.getArgument(name, T::class.java)
+} catch (_: IllegalArgumentException) {
+	null
 }
 
+context(context: CommandContext)
+inline operator fun <reified T : Any> OptionalArgument<T>.invoke(default: T): T = try {
+	context.paperContext.getArgument(name, T::class.java)
+} catch (_: IllegalArgumentException) {
+	default
+}
+
+@JvmName("invokeAndResolve")
 context(context: CommandContext)
 inline operator fun <reified R : ArgumentResolver<T>, T : Any> OptionalArgument<R>.invoke(): T? = try {
 	context.paperContext.getArgument(name, R::class.java).resolve(context.paperContext.source)
@@ -67,6 +66,7 @@ inline operator fun <reified R : ArgumentResolver<T>, T : Any> OptionalArgument<
 	null
 }
 
+@JvmName("invokeAndResolve")
 context(context: CommandContext)
 inline operator fun <reified R : ArgumentResolver<T>, T : Any> OptionalArgument<R>.invoke(default: T): T = try {
 	context.paperContext.getArgument(name, R::class.java).resolve(context.paperContext.source)

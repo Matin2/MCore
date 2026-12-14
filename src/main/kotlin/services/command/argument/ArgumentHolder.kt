@@ -14,6 +14,7 @@ context(context: CommandContext)
 inline operator fun <reified T : Any> ArgumentHolder<T>.invoke(): T =
 	context.paperContext.getArgument(name, T::class.java)
 
+@JvmName("invokeAndResolve")
 context(context: CommandContext)
 inline operator fun <reified R : ArgumentResolver<T>, T : Any> ArgumentHolder<R>.invoke(): T =
 	context.paperContext.getArgument(name, R::class.java).resolve(context.paperContext.source)

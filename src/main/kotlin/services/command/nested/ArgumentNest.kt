@@ -30,7 +30,7 @@ class ArgumentNest internal constructor(private val scope: CommandCoroutineScope
 		if (optionalStart == -1) optionalStart = list.size
 		val argument = Commands.argument(name, type)
 		list += argument
-		return OptionalArgument(name, argument, scope, clazz)
+		return OptionalArgument(name, argument, scope)
 	}
 	
 	inline fun <reified T : Any> optional(name: String, type: ArgumentType<T>): OptionalArgument<T> =
