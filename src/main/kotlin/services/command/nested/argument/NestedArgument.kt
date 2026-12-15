@@ -3,20 +3,21 @@
 package com.github.matin2.mcore.services.command.nested.argument
 
 import com.github.matin2.mcore.services.command.CommandArgumentBuilder
+import com.github.matin2.mcore.services.command.CommandContext
 import com.github.matin2.mcore.services.command.CommandCoroutineScope
-import com.github.matin2.mcore.services.command.argument.ArgumentHolder
 import com.github.matin2.mcore.services.command.argument.AsyncSuggestionHandler.suggest
 import com.github.matin2.mcore.services.command.argument.CommandSuggestion
 import com.mojang.brigadier.suggestion.Suggestions
+import io.papermc.paper.command.brigadier.argument.resolvers.ArgumentResolver
 import java.util.concurrent.CompletableFuture
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 
 open class NestedArgument<T : Any>(
-	override val name: String,
+	val name: String,
 	private val builder: CommandArgumentBuilder<*>,
 	private val scope: CommandCoroutineScope
-) : ArgumentHolder<T> {
+) {
 	
 	fun suggests(
 		context: CoroutineContext = EmptyCoroutineContext,
@@ -35,3 +36,12 @@ open class NestedArgument<T : Any>(
 		return this
 	}
 }
+
+context(context: CommandContext)
+inline operator fun <reified T : Any> NestedArgument<T>.invoke(): T =
+	context.paperContext.getArgument(name, T::class.java)
+
+@JvmName("invokeAndResolve")
+context(context: CommandContext)
+inline operator fun <reified R : ArgumentResolver<T>, T : Any> NestedArgument<R>.invoke(): T =
+	context.paperContext.getArgument(name, R::class.java).resolve(context.paperContext.source)

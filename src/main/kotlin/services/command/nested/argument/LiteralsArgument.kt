@@ -1,9 +1,8 @@
 package com.github.matin2.mcore.services.command.nested.argument
 
-import com.github.matin2.mcore.services.command.argument.ArgumentHolder
 import com.github.matin2.mcore.services.command.execution.CommandExecution
 
-open class LiteralsArgument<T : Any>(override val name: String, internal val depth: Int) : ArgumentHolder<T>
+open class LiteralsArgument<T : Any>(val name: String, internal val depth: Int)
 class OptionalLiteralsArgument<T : Any>(name: String, depth: Int) : LiteralsArgument<T>(name, depth)
 
 @PublishedApi

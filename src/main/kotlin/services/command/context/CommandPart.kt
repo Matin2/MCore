@@ -4,7 +4,6 @@ import com.github.matin2.mcore.services.command.CommandCoroutineScope
 import com.github.matin2.mcore.services.command.CommandDsl
 import com.github.matin2.mcore.services.command.CommandRequirement
 import com.github.matin2.mcore.services.command.argument.ArgumentHolder
-import com.github.matin2.mcore.services.command.argument.ArgumentHolderImp
 import com.github.matin2.mcore.services.command.execution.CommandExecutor
 import com.github.matin2.mcore.services.command.nested.CommandNest
 import com.mojang.brigadier.arguments.ArgumentType
@@ -46,7 +45,7 @@ sealed class CommandPart<Builder : ArgumentBuilder<CommandSourceStack, Builder>>
 	
 	fun <T : Any> argument(name: String, type: ArgumentType<T>, block: ArgumentBlock<T>) {
 		val context = CommandArgument(name, type, scope, depth + 1)
-		context.block(ArgumentHolderImp(name))
+		context.block(ArgumentHolder(name))
 		builder.then(context.finalize())
 	}
 	
