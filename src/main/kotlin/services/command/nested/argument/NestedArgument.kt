@@ -1,4 +1,5 @@
 @file:Suppress("unused")
+@file:MustUseReturnValues
 
 package com.github.matin2.mcore.services.command.nested.argument
 

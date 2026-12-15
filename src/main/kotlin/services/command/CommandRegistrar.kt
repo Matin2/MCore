@@ -1,3 +1,5 @@
+@file:MustUseReturnValues
+
 package com.github.matin2.mcore.services.command
 
 import com.github.matin2.mcore.services.command.context.CommandRoot

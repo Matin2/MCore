@@ -13,6 +13,7 @@ import kotlin.enums.enumEntries
 
 @Suppress("unused", "NOTHING_TO_INLINE")
 @CommandDsl
+@MustUseReturnValues
 class ArgumentNest internal constructor(
 	private val scope: CommandCoroutineScope,
 	private val depth: Int

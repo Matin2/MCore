@@ -1,3 +1,5 @@
+@file:MustUseReturnValues
+
 package com.github.matin2.mcore.services.command.nested.argument
 
 import com.github.matin2.mcore.services.command.execution.CommandExecution
