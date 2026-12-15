@@ -15,7 +15,8 @@ import kotlin.coroutines.EmptyCoroutineContext
 class CommandArgument<T : Any> internal constructor(
 	name: String,
 	type: ArgumentType<T>,
-	override val scope: CommandCoroutineScope
+	override val scope: CommandCoroutineScope,
+	override val depth: Int
 ) : CommandPart<CommandArgumentBuilder<T>>() {
 	
 	override val builder: CommandArgumentBuilder<T> = Commands.argument(name, type)

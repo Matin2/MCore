@@ -19,6 +19,7 @@ sealed class CommandPart<Builder : ArgumentBuilder<CommandSourceStack, Builder>>
 	private typealias ArgumentBlock<T> = CommandArgument<T>.(argument: ArgumentHolder<T>) -> Unit
 	
 	protected abstract val builder: Builder
+	protected abstract val depth: Int
 	internal abstract val scope: CommandCoroutineScope
 	
 	val requires = CommandRequirement()
@@ -30,6 +31,7 @@ sealed class CommandPart<Builder : ArgumentBuilder<CommandSourceStack, Builder>>
 	private fun literal(aliases: Collection<String>, block: LiteralBlock) = aliases.forEach {
 		val literal = object : CommandLiteral(it) {
 			override val scope = this@CommandPart.scope
+			override val depth = this@CommandPart.depth + 1
 		}
 		literal.block()
 		builder.then(literal.finalize().build())
@@ -43,13 +45,13 @@ sealed class CommandPart<Builder : ArgumentBuilder<CommandSourceStack, Builder>>
 	operator fun Collection<String>.invoke(block: LiteralBlock) = literal(this, block)
 	
 	fun <T : Any> argument(name: String, type: ArgumentType<T>, block: ArgumentBlock<T>) {
-		val context = CommandArgument(name, type, scope)
+		val context = CommandArgument(name, type, scope, depth + 1)
 		context.block(ArgumentHolderImp(name))
 		builder.then(context.finalize())
 	}
 	
 	fun nested(block: CommandNest.() -> Unit) {
-		val nest = CommandNest(scope)
+		val nest = CommandNest(scope, depth)
 		nest.block()
 		nest addTo builder
 	}

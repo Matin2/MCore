@@ -11,6 +11,7 @@ class CommandRoot internal constructor(
 ) : CommandLiteral(name) {
 	
 	override val builder: CommandLiteralBuilder = Commands.literal(name)
+	override val depth = 0
 	
 	@Suppress("PropertyName")
 	internal var _scope: CoroutineScope? = null
