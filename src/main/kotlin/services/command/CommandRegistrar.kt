@@ -9,11 +9,9 @@ import com.mojang.brigadier.tree.LiteralCommandNode
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import io.papermc.paper.plugin.lifecycle.event.LifecycleEventManager
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.job
+import kotlinx.coroutines.*
 
+@Suppress("unused")
 class CommandRegistrar internal constructor(
 	internal val root: CommandRoot,
 	internal val node: LiteralCommandNode<CommandSourceStack>
@@ -31,10 +29,31 @@ class CommandRegistrar internal constructor(
 		)
 	}
 	
-	@Suppress("unused")
 	fun registerEnabled(plugin: KotlinPlugin) {
 		enable(plugin)
 		register(plugin.lifecycleManager)
+	}
+	
+	fun unregister(plugin: KotlinPlugin) {
+		root._scope?.cancel()
+		root._scope = null
+		
+		val commandMap = plugin.server.commandMap
+		val namespace = plugin.namespace()
+		
+		buildSet {
+			add(node.name)
+			add("$namespace:${node.name}")
+			root.aliases.forEach { alias ->
+				add(alias)
+				add("$namespace:$alias")
+			}
+		}.forEach { label ->
+			commandMap.getCommand(label)?.unregister(commandMap)
+			commandMap.knownCommands.remove(label)
+		}
+		
+		plugin.server.onlinePlayers.forEach { it.updateCommands() }
 	}
 }
 
