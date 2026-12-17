@@ -4,8 +4,9 @@ package com.github.matin2.mcore.services.command.nested.argument
 
 import com.github.matin2.mcore.services.command.execution.CommandExecution
 
-open class LiteralsArgument<T : Any>(val name: String, internal val depth: Int)
-class OptionalLiteralsArgument<T : Any>(name: String, depth: Int) : LiteralsArgument<T>(name, depth)
+open class LiteralsArgument<T : Any> internal constructor(val name: String, internal val depth: Int)
+class OptionalLiteralsArgument<T : Any> internal constructor(name: String, depth: Int) :
+	LiteralsArgument<T>(name, depth)
 
 @PublishedApi
 context(context: CommandExecution)

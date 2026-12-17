@@ -15,7 +15,7 @@ import kotlin.reflect.KClass
 import kotlin.reflect.full.isSubclassOf
 
 @Suppress("unused")
-abstract class CommandExecutor {
+abstract class CommandExecutor internal constructor() {
 	
 	@PublishedApi
 	internal val executions = HashMap<KClass<out CommandSender>, Execution>()

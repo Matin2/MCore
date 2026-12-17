@@ -57,9 +57,5 @@ sealed class CommandPart<Builder : ArgumentBuilder<CommandSourceStack, Builder>>
 		builder.then(context.finalize())
 	}
 	
-	fun nested(block: CommandNest.() -> Unit) {
-		val nest = CommandNest(scope, depth)
-		nest.block()
-		nest addTo builder
-	}
+	fun nested(block: CommandNest.() -> Unit) = CommandNest(scope, depth).apply(block) addTo builder
 }

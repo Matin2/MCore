@@ -14,7 +14,7 @@ import java.util.concurrent.CompletableFuture
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 
-open class NestedArgument<T : Any>(
+open class NestedArgument<T : Any> internal constructor(
 	val name: String,
 	private val builder: CommandArgumentBuilder<*>,
 	private val scope: CommandCoroutineScope

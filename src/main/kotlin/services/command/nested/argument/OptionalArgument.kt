@@ -7,7 +7,7 @@ import com.github.matin2.mcore.services.command.CommandContext
 import com.github.matin2.mcore.services.command.CommandCoroutineScope
 import io.papermc.paper.command.brigadier.argument.resolvers.ArgumentResolver
 
-class OptionalArgument<T : Any>(
+class OptionalArgument<T : Any> internal constructor(
 	name: String,
 	builder: CommandArgumentBuilder<*>,
 	scope: CommandCoroutineScope,

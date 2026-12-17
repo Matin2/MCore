@@ -31,7 +31,7 @@ class PacketEventsHook(private val mcore: MCore) : Hook("packetevents") {
 	override fun onNotFound() = mcore.componentLogger.logHookNotFound(name)
 }
 
-class SkinsRestorerHook(private val mcore: MCore) : Hook("packetevents") {
+class SkinsRestorerHook(private val mcore: MCore) : Hook("SkinsRestorer") {
 	
 	val api by bind { SkinsRestorerProvider.get() }
 	
