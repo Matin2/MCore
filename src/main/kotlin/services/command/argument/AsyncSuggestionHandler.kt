@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.Channel.Factory.UNLIMITED
 import kotlinx.coroutines.channels.toList
 import kotlinx.coroutines.launch
 import org.bukkit.command.CommandSender
@@ -30,7 +31,7 @@ internal object AsyncSuggestionHandler {
 		val sender = context.source.sender
 		suggestions[sender]?.cancel()
 		val suggestion = launch {
-			val channel = Channel<Suggestion>(10)
+			val channel = Channel<Suggestion>(UNLIMITED)
 			val suggestion = CommandSuggestion(channel, context, builder)
 			launch(Dispatchers.Bukkit + extraContext) {
 				try {

@@ -11,8 +11,6 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import io.papermc.paper.command.brigadier.MessageComponentSerializer
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import net.kyori.adventure.text.Component
 import com.mojang.brigadier.context.CommandContext as PaperContext
 
@@ -31,20 +29,18 @@ class CommandSuggestion internal constructor(
 	
 	private val serializer by lazy { MessageComponentSerializer.message() }
 	
-	suspend fun suggest(suggestion: String) {
-		currentCoroutineContext().ensureActive()
+	fun suggest(suggestion: String) {
 		if (suggestion != remaining && suggestion.startsWith(remaining, ignoreCase = true))
-			channel.send(Suggestion(range, suggestion))
+			channel.trySend(Suggestion(range, suggestion))
 	}
 	
-	suspend fun suggest(suggestion: String, tooltip: Component) {
-		currentCoroutineContext().ensureActive()
+	fun suggest(suggestion: String, tooltip: Component) {
 		if (suggestion != remaining && suggestion.startsWith(remaining, ignoreCase = true))
-			channel.send(Suggestion(range, suggestion, serializer.serialize(tooltip)))
+			channel.trySend(Suggestion(range, suggestion, serializer.serialize(tooltip)))
 	}
 	
-	suspend inline fun suggestAll(suggestions: Iterable<String>) = suggestions.forEach { suggest(it) }
+	inline fun suggestAll(suggestions: Iterable<String>) = suggestions.forEach { suggest(it) }
 	
-	suspend inline fun suggestAll(suggestions: Iterable<String>, tooltip: (String) -> Component) =
+	inline fun suggestAll(suggestions: Iterable<String>, tooltip: (String) -> Component) =
 		suggestions.forEach { suggest(it, tooltip(it)) }
 }
