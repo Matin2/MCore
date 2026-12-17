@@ -2,13 +2,15 @@ package com.github.matin2.mcore.services.command.context
 
 import com.github.matin2.mcore.services.command.CommandCoroutineScope
 import com.github.matin2.mcore.services.command.CommandDsl
-import com.github.matin2.mcore.services.command.CommandRequirement
+import com.github.matin2.mcore.services.command.CommandSource
 import com.github.matin2.mcore.services.command.argument.ArgumentHolder
 import com.github.matin2.mcore.services.command.execution.CommandExecutor
 import com.github.matin2.mcore.services.command.nested.CommandNest
 import com.mojang.brigadier.arguments.ArgumentType
 import com.mojang.brigadier.builder.ArgumentBuilder
 import io.papermc.paper.command.brigadier.CommandSourceStack
+import io.papermc.paper.command.brigadier.Commands
+import java.util.function.Predicate
 
 @CommandDsl
 @Suppress("NOTHING_TO_INLINE", "unused")
@@ -21,9 +23,15 @@ sealed class CommandPart<Builder : ArgumentBuilder<CommandSourceStack, Builder>>
 	protected abstract val depth: Int
 	internal abstract val scope: CommandCoroutineScope
 	
-	val requires = CommandRequirement()
+	@PublishedApi
+	internal lateinit var requirement: Predicate<CommandSourceStack>
 	
-	internal open fun finalize() = requires.addTo(builder).apply {
+	inline fun requires(restrictedMode: Boolean = false, crossinline predicate: CommandSource.() -> Boolean) {
+		requirement = if (restrictedMode) Commands.restricted { predicate.invoke(CommandSource(it)) }
+		else Predicate { predicate.invoke(CommandSource(it)) }
+	}
+	
+	internal open fun finalize() = (if (::requirement.isInitialized) builder.requires(requirement) else builder).apply {
 		if (executions.isNotEmpty()) executes(buildCommand(scope))
 	}
 	
