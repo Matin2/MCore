@@ -5,21 +5,17 @@ package com.github.matin2.mcore.services.command
 import com.github.matin2.mcore.services.command.context.CommandRoot
 import com.github.matin2.mcore.services.plugin.Bukkit
 import com.github.matin2.mcore.services.plugin.KotlinPlugin
-import com.mojang.brigadier.tree.LiteralCommandNode
-import io.papermc.paper.command.brigadier.CommandSourceStack
 import io.papermc.paper.plugin.lifecycle.event.LifecycleEventManager
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
 import kotlinx.coroutines.*
+import org.bukkit.entity.Player
 
 @Suppress("unused")
-class CommandRegistrar internal constructor(
-	internal val root: CommandRoot,
-	internal val node: LiteralCommandNode<CommandSourceStack>
-) {
+class CommandRegistrar internal constructor(private val root: CommandRoot) {
 	
 	fun register(lifecycleManager: LifecycleEventManager<*>) {
 		lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) { commands ->
-			commands.registrar().register(node, root.getDescription(), root.aliases)
+			commands.registrar().register(root.finalize().build(), root.getDescription(), root.aliases)
 		}
 	}
 	
@@ -27,11 +23,12 @@ class CommandRegistrar internal constructor(
 		root._scope = CoroutineScope(
 			plugin.coroutineContext + SupervisorJob(plugin.coroutineContext.job) + Dispatchers.Bukkit
 		)
+		plugin.server.onlinePlayers.forEach(Player::updateCommands)
 	}
 	
 	fun registerEnabled(plugin: KotlinPlugin) {
-		enable(plugin)
 		register(plugin.lifecycleManager)
+		enable(plugin)
 	}
 	
 	fun unregister(plugin: KotlinPlugin) {
@@ -42,8 +39,8 @@ class CommandRegistrar internal constructor(
 		val namespace = plugin.namespace()
 		
 		buildSet {
-			add(node.name)
-			add("$namespace:${node.name}")
+			add(root.name)
+			add("$namespace:${root.name}")
 			root.aliases.forEach { alias ->
 				add(alias)
 				add("$namespace:$alias")
@@ -53,7 +50,7 @@ class CommandRegistrar internal constructor(
 			commandMap.knownCommands.remove(label)
 		}
 		
-		plugin.server.onlinePlayers.forEach { it.updateCommands() }
+		plugin.server.onlinePlayers.forEach(Player::updateCommands)
 	}
 }
 
@@ -61,10 +58,7 @@ fun command(
 	name: String,
 	aliases: Collection<String>,
 	block: CommandRoot.() -> Unit
-): CommandRegistrar = CommandRoot(name, aliases).run {
-	block()
-	CommandRegistrar(this, finalize().build())
-}
+): CommandRegistrar = CommandRegistrar(CommandRoot(name, aliases).apply(block))
 
 @Suppress("NOTHING_TO_INLINE")
 inline fun command(
