@@ -2,17 +2,11 @@ package com.github.matin2.mcore.services
 
 import com.github.matin2.mcore.MCore
 import com.github.matin2.mcore.PacketEventsHook
-import com.github.retrooper.packetevents.event.PacketListenerAbstract
-import com.github.retrooper.packetevents.event.PacketSendEvent
-import com.github.retrooper.packetevents.protocol.packettype.PacketType.Play
 import com.github.retrooper.packetevents.wrapper.PacketWrapper
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityStatus
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerOpenWindow
 import io.papermc.paper.datacomponent.DataComponentTypes
 import io.papermc.paper.datacomponent.item.CustomModelData
-import net.kyori.adventure.text.Component
 import org.bukkit.entity.Player
-import org.bukkit.inventory.InventoryView
 import org.bukkit.inventory.ItemStack
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -22,20 +16,8 @@ object PacketService : KoinComponent {
 	
 	private val packetEvents: PacketEventsHook by inject()
 	
-	var InventoryView.displayTitle: Component
-		get() = InventoryTitle.openWindows[player]?.title ?: title()
-		set(value) {
-			val user = player as Player
-			InventoryTitle.openWindows[user]?.let {
-				it.title = value
-				packetEvents.api?.playerManager?.sendPacket(user, it)
-				user.updateInventory()
-				InventoryTitle.openWindows[user] = it
-			}
-		}
-	
 	infix fun Player.sendPacket(packet: PacketWrapper<*>) =
-		packetEvents.api?.playerManager?.sendPacket(this, packet)
+		packetEvents.api?.value?.playerManager?.sendPacket(this, packet)
 	
 	/**
 	 * Shows totem animation to the selected player.
@@ -58,18 +40,4 @@ object PacketService : KoinComponent {
 		sendPacket(WrapperPlayServerEntityStatus(entityId, 35)) ?: return
 	
 	override fun getKoin() = koinOf<MCore>()
-	
-	internal object InventoryTitle : PacketListenerAbstract(NORMAL) {
-		
-		@JvmStatic
-		val openWindows: MutableMap<Player, WrapperPlayServerOpenWindow> = mutableMapOf()
-		
-		override fun onPacketSend(event: PacketSendEvent) {
-			val player: Player = event.getPlayer()
-			when (event.packetType) {
-				Play.Server.OPEN_WINDOW -> openWindows[player] = WrapperPlayServerOpenWindow(event)
-				Play.Server.CLOSE_WINDOW -> openWindows.remove(player)
-			}
-		}
-	}
 }

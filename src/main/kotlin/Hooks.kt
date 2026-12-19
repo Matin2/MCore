@@ -2,12 +2,16 @@ package com.github.matin2.mcore
 
 import com.github.matin2.mcore.services.hook
 import com.github.matin2.mcore.services.plugin.Hook
+import com.github.matin2.mcore.services.search.SearchMenuService
 import com.github.matin2.mcore.utils.component.component
 import com.github.retrooper.packetevents.PacketEvents
+import com.github.retrooper.packetevents.PacketEventsAPI
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.Style
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger
+import net.skinsrestorer.api.SkinsRestorer
 import net.skinsrestorer.api.SkinsRestorerProvider
+import org.koin.core.module.Module
 import org.koin.dsl.module
 
 val hooksModule = module {
@@ -24,18 +28,40 @@ private fun ComponentLogger.logHookNotFound(name: String) = info(component("Didn
 
 class PacketEventsHook(private val mcore: MCore) : Hook("packetevents") {
 	
-	val api by bind { PacketEvents.getAPI() }
+	val api by bind { API() }
 	
-	override fun onEnable() = mcore.componentLogger.logHookEnabled(name)
-	override fun onDisable() = mcore.componentLogger.logHookDisabled(name)
+	private var module: Module? = null
+	
+	override fun onEnable() {
+		mcore.getKoin().loadModules([module { single { SearchMenuService(api!!.value) } }.also { module = it }])
+		mcore.componentLogger.logHookEnabled(name)
+		
+	}
+	
+	override fun onDisable() {
+		module?.let {
+			mcore.getKoin().unloadModules([it])
+			module = null
+		}
+		mcore.componentLogger.logHookDisabled(name)
+	}
+	
 	override fun onNotFound() = mcore.componentLogger.logHookNotFound(name)
+	
+	class API {
+		val value: PacketEventsAPI<*> = PacketEvents.getAPI()
+	}
 }
 
 class SkinsRestorerHook(private val mcore: MCore) : Hook("SkinsRestorer") {
 	
-	val api by bind { SkinsRestorerProvider.get() }
+	val api by bind { API() }
 	
 	override fun onEnable() = mcore.componentLogger.logHookEnabled(name)
 	override fun onDisable() = mcore.componentLogger.logHookDisabled(name)
 	override fun onNotFound() = mcore.componentLogger.logHookNotFound(name)
+	
+	class API {
+		val value: SkinsRestorer = SkinsRestorerProvider.get()
+	}
 }

@@ -34,6 +34,7 @@ suspend inline fun Player.openSearch(items: List<ItemStack>) = openSearch({ it.v
 }
 
 suspend fun <T : Any> Player.openSearch(transform: ItemBuilder<T>, items: SearchFlowBuilder<T>): T? {
+	if (koinOf<MCore>().getOrNull<SearchMenuService>() == null) return null
 	val menu = SearchMenu(this, items, transform)
 	return try {
 		menu.search()

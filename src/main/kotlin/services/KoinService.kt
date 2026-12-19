@@ -21,7 +21,7 @@ internal object KoinService {
 	
 	fun new(plugin: KotlinPlugin, clazz: KClass<out KotlinPlugin>, config: KoinConfiguration): Koin {
 		val app = koinApplication {
-			modules(module { single { plugin } binds [KotlinPlugin::class, clazz] })
+			modules(module { single(createdAtStart = true) { plugin } binds [KotlinPlugin::class, clazz] })
 			config()()
 		}
 		koins[requireNotNull(clazz.qualifiedName) { "The plugin class is invalid" }] = app
@@ -38,8 +38,7 @@ fun koinOf(pluginMainClassReference: String): Koin = requireNotNull(KoinService.
 inline fun <reified Plugin : KotlinPlugin> koinOf(): Koin =
 	koinOf(requireNotNull(Plugin::class.qualifiedName) { "The plugin class is invalid" })
 
-inline fun <reified T : Hook> Module.hook(
+inline fun <reified H : Hook> Module.hook(
 	qualifier: Qualifier? = null,
-	createdAtStart: Boolean = false,
-	crossinline definition: Scope.(ParametersHolder) -> T
-) = single(qualifier, createdAtStart) { definition(it).apply { hookTo(get()) } }
+	crossinline definition: Scope.(ParametersHolder) -> H
+) = single(qualifier, true) { definition(it).apply { hookTo(get()) } }
