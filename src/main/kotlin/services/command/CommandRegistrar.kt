@@ -6,10 +6,7 @@ import com.github.matin2.mcore.services.command.context.CommandRoot
 import com.github.matin2.mcore.services.plugin.KotlinPlugin
 import io.papermc.paper.plugin.lifecycle.event.LifecycleEventManager
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.job
+import kotlinx.coroutines.*
 import org.bukkit.entity.Player
 
 @Suppress("unused")
@@ -23,7 +20,11 @@ class CommandRegistrar internal constructor(private val root: CommandRoot) {
 	
 	fun enable(plugin: KotlinPlugin) {
 		val pluginScope = plugin.lifecycleScope
-		root._scope = CoroutineScope(pluginScope.coroutineContext + SupervisorJob(pluginScope.coroutineContext.job))
+		root._scope = CoroutineScope(
+			CoroutineName("Command #${plugin.namespace()}:${root.name}") +
+					pluginScope.coroutineContext +
+					SupervisorJob(pluginScope.coroutineContext.job)
+		)
 		plugin.server.onlinePlayers.forEach(Player::updateCommands)
 	}
 	
