@@ -6,16 +6,16 @@ import org.bukkit.plugin.java.JavaPlugin
 import org.koin.core.Koin
 import org.koin.core.component.KoinComponent
 import org.koin.dsl.KoinConfiguration
+import org.koin.dsl.koinConfiguration
 
 abstract class KotlinPlugin : JavaPlugin(), KoinComponent {
 	
 	private var _lifecycleScope: CoroutineScope? = null
-	val lifecycleScope = _lifecycleScope ?: error("Plugin $name is not currently enabled")
+	val lifecycleScope get() = _lifecycleScope ?: error("Plugin $name is not currently enabled")
 	
-	open val koinConfig: KoinConfiguration? = null
-	private lateinit var koin: Koin
-	
-	override fun getKoin() = koin
+	private var koin: Koin? = null
+	open fun onKoinStartup(): KoinConfiguration = koinConfiguration {}
+	override fun getKoin() = koin ?: error("Plugin $name is not currently enabled")
 	
 	override fun onEnable() {
 		_lifecycleScope = CoroutineScope(
@@ -24,11 +24,15 @@ abstract class KotlinPlugin : JavaPlugin(), KoinComponent {
 					Dispatchers.Bukkit +
 					CoroutineExceptionHandler { _, throwable -> throwable.printStackTrace() }
 		)
-		koin = KoinService.new(this, this::class, koinConfig ?: return)
+		koin = KoinService.new(this, this::class, onKoinStartup())
 	}
 	
 	override fun onDisable() {
-		if (::koin.isInitialized) KoinService.close(this::class)
+		koin?.let {
+			KoinService.close(this::class)
+			it.close()
+			koin = null
+		}
 		_lifecycleScope?.cancel("Plugin $name has been disabled.")
 		_lifecycleScope = null
 	}

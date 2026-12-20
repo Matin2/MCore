@@ -14,7 +14,7 @@ class MCore : KotlinPlugin() {
 		includes(DialogService.module, hooksModule)
 	}
 	
-	override val koinConfig = koinConfiguration {
+	override fun onKoinStartup() = koinConfiguration {
 		modules(module)
 	}
 	
