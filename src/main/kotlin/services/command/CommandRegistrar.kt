@@ -3,11 +3,13 @@
 package com.github.matin2.mcore.services.command
 
 import com.github.matin2.mcore.services.command.context.CommandRoot
-import com.github.matin2.mcore.services.plugin.Bukkit
 import com.github.matin2.mcore.services.plugin.KotlinPlugin
 import io.papermc.paper.plugin.lifecycle.event.LifecycleEventManager
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
 import org.bukkit.entity.Player
 
 @Suppress("unused")
@@ -20,9 +22,8 @@ class CommandRegistrar internal constructor(private val root: CommandRoot) {
 	}
 	
 	fun enable(plugin: KotlinPlugin) {
-		root._scope = CoroutineScope(
-			plugin.coroutineContext + SupervisorJob(plugin.coroutineContext.job) + Dispatchers.Bukkit
-		)
+		val pluginScope = plugin.lifecycleScope
+		root._scope = CoroutineScope(pluginScope.coroutineContext + SupervisorJob(pluginScope.coroutineContext.job))
 		plugin.server.onlinePlayers.forEach(Player::updateCommands)
 	}
 	
@@ -32,7 +33,7 @@ class CommandRegistrar internal constructor(private val root: CommandRoot) {
 	}
 	
 	fun unregister(plugin: KotlinPlugin) {
-		root._scope?.cancel()
+		root._scope?.cancel("Command ${root.name} has been unregistered")
 		root._scope = null
 		
 		val commandMap = plugin.server.commandMap

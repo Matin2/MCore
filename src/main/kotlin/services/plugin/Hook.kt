@@ -56,7 +56,7 @@ abstract class Hook(val name: String) {
 			}
 			Bukkit.getPluginManager().registerEvents(listener, owner)
 			awaitClose { HandlerList.unregisterAll(listener) }
-		}.buffer(onBufferOverflow = DROP_OLDEST).stateIn(owner, SharingStarted.Eagerly, initialize())
+		}.buffer(onBufferOverflow = DROP_OLDEST).stateIn(owner.lifecycleScope, SharingStarted.Eagerly, initialize())
 	}
 	
 	operator fun getValue(thisRef: Any?, property: KProperty<*>) = hooked

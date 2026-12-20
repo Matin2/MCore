@@ -28,7 +28,7 @@ internal class DialogService(private val mcore: MCore) : Listener {
 		if (buttonActions.isEmpty()) return
 		val context = DialogInputsContext(dialogResponseView ?: return)
 		val player = (commonConnection as? PlayerGameConnection)?.player ?: return
-		buttonActions.forEach { if (identifier == it.key) mcore.launch { it.value(context, player) } }
+		buttonActions.forEach { if (identifier == it.key) mcore.lifecycleScope.launch { it.value(context, player) } }
 	}
 	
 	companion {

@@ -31,7 +31,7 @@ inline fun <reified E : Event> KotlinPlugin.sharedEventFlow(
 	start: SharingStarted = Eagerly,
 	buffer: Int = BUFFERED,
 	onBufferOverflow: BufferOverflow = DROP_OLDEST
-) = sharedEventFlow<E>(
+) = lifecycleScope.sharedEventFlow<E>(
 	this,
 	priority,
 	ignoreCancelled,

@@ -7,9 +7,10 @@ import org.koin.core.Koin
 import org.koin.core.component.KoinComponent
 import org.koin.dsl.KoinConfiguration
 
-abstract class KotlinPlugin : JavaPlugin(), CoroutineScope, KoinComponent {
+abstract class KotlinPlugin : JavaPlugin(), KoinComponent {
 	
-	override val coroutineContext = CoroutineName("Plugin #$name") + SupervisorJob() + Dispatchers.Bukkit
+	private var _lifecycleScope: CoroutineScope? = null
+	val lifecycleScope = _lifecycleScope ?: error("Plugin $name is not currently enabled")
 	
 	open val koinConfig: KoinConfiguration? = null
 	private lateinit var koin: Koin
@@ -17,11 +18,18 @@ abstract class KotlinPlugin : JavaPlugin(), CoroutineScope, KoinComponent {
 	override fun getKoin() = koin
 	
 	override fun onEnable() {
+		_lifecycleScope = CoroutineScope(
+			CoroutineName("Plugin #$name") +
+					SupervisorJob() +
+					Dispatchers.Bukkit +
+					CoroutineExceptionHandler { _, throwable -> throwable.printStackTrace() }
+		)
 		koin = KoinService.new(this, this::class, koinConfig ?: return)
 	}
 	
 	override fun onDisable() {
 		if (::koin.isInitialized) KoinService.close(this::class)
-		cancel("$name has been disabled.")
+		_lifecycleScope?.cancel("Plugin $name has been disabled.")
+		_lifecycleScope = null
 	}
 }
