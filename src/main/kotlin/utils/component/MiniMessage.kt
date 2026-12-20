@@ -11,7 +11,7 @@ inline fun minimessage(preset: MiniMessage.Preset = DEFAULT) = MiniMessage.miniM
 
 inline fun minimessage(
 	preset: MiniMessage.Preset = DEFAULT,
-	builder: MiniMessage.Builder.() -> Unit = {}
+	builder: MiniMessage.Builder.() -> Unit
 ) = MiniMessage.builder(preset).apply(builder).build()
 
 inline fun MiniMessage.Builder.tags(

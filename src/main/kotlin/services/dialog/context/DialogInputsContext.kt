@@ -4,7 +4,6 @@ import com.github.matin2.mcore.services.dialog.DialogInputHolder
 import io.papermc.paper.dialog.DialogResponseView
 import kotlin.reflect.KProperty
 
-@Suppress("UnstableApiUsage")
 @JvmInline
 value class DialogInputsContext(val view: DialogResponseView) {
 	

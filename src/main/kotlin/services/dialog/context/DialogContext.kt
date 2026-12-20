@@ -26,7 +26,7 @@ import kotlin.enums.enumEntries
 annotation class DialogDsl
 
 @DialogDsl
-@Suppress("unused", "UnstableApiUsage", "NOTHING_TO_INLINE")
+@Suppress("unused", "NOTHING_TO_INLINE")
 sealed class DialogContext(var title: Component) {
 	
 	var externalTitle: Component = title

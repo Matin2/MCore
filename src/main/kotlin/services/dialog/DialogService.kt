@@ -16,7 +16,6 @@ import org.koin.plugin.module.dsl.single
 
 internal typealias DialogButtonBlock = suspend DialogInputsContext.(Player) -> Unit
 
-@Suppress("UnstableApiUsage")
 internal class DialogService(private val mcore: MCore) : Listener {
 	
 	init {

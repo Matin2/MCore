@@ -6,7 +6,7 @@ import io.papermc.paper.registry.data.dialog.DialogRegistryEntry
 import net.kyori.adventure.text.Component
 
 @JvmInline
-@Suppress("unused", "UnstableApiUsage", "NOTHING_TO_INLINE")
+@Suppress("unused", "NOTHING_TO_INLINE")
 value class VirtualDialog<Context : DialogContext> private constructor(private val context: Context) {
 	
 	fun modify(block: Context.() -> Unit) = apply { context.block() }
