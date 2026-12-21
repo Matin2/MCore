@@ -21,17 +21,17 @@ sealed class CommandPart<Builder : ArgumentBuilder<CommandSourceStack, Builder>>
 	
 	protected abstract val builder: Builder
 	protected abstract val depth: Int
-	internal abstract val scope: CommandCoroutineScope
+	protected abstract val scope: CommandCoroutineScope
 	
 	@PublishedApi
-	internal lateinit var requirement: Predicate<CommandSourceStack>
+	internal var requirement: Predicate<CommandSourceStack>? = null
 	
 	inline fun requires(restrictedMode: Boolean = false, crossinline predicate: CommandSource.() -> Boolean) {
 		requirement = if (restrictedMode) Commands.restricted { predicate.invoke(CommandSource(it)) }
 		else Predicate { predicate.invoke(CommandSource(it)) }
 	}
 	
-	internal open fun finalize() = (if (::requirement.isInitialized) builder.requires(requirement) else builder).apply {
+	internal open fun finalize() = (requirement?.let(builder::requires) ?: builder).apply {
 		if (executions.isNotEmpty()) executes(buildCommand(scope))
 	}
 	
