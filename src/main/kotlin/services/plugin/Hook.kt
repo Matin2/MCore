@@ -43,14 +43,14 @@ abstract class Hook(val name: String) {
 		
 		return callbackFlow {
 			val onEnableExecutor = EventExecutor { _, event ->
-				val plugin = (event as? PluginEnableEvent)?.plugin ?: return@EventExecutor
+				val plugin = (event as PluginEnableEvent).plugin
 				if (plugin.name != name) return@EventExecutor
 				val available = withCondition(plugin)
 				if (available) onEnabled()
 				trySend(available)
 			}
 			val onDisableExecutor = EventExecutor { _, event ->
-				if ((event as? PluginDisableEvent)?.plugin?.name?.equals(name) != true) return@EventExecutor
+				if ((event as PluginDisableEvent).plugin.name != name) return@EventExecutor
 				bounded.forEach { it.reset() }
 				onDisabled()
 				trySend(false)
