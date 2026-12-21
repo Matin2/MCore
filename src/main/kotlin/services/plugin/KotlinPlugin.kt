@@ -28,11 +28,8 @@ abstract class KotlinPlugin : JavaPlugin(), KoinComponent {
 	}
 	
 	override fun onDisable() {
-		koin?.let {
-			KoinService.close(this::class)
-			it.close()
-			koin = null
-		}
+		KoinService.close(this::class)
+		koin = null
 		_lifecycleScope?.cancel("Plugin $name has been disabled.")
 		_lifecycleScope = null
 	}

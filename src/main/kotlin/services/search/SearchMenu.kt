@@ -3,6 +3,7 @@ package com.github.matin2.mcore.services.search
 import com.github.matin2.mcore.MCore
 import com.github.matin2.mcore.services.PacketService.sendPacket
 import com.github.matin2.mcore.services.koinOf
+import com.github.matin2.mcore.services.koinOfOrNull
 import com.github.matin2.mcore.utils.component.component
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCloseWindow
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerOpenWindow
@@ -34,7 +35,7 @@ suspend inline fun Player.openSearch(items: List<ItemStack>) = openSearch({ it.v
 }
 
 suspend fun <T : Any> Player.openSearch(transform: ItemBuilder<T>, items: SearchFlowBuilder<T>): T? {
-	if (koinOf<MCore>().getOrNull<SearchMenuService>() == null) return null
+	if (koinOfOrNull<MCore>()?.getOrNull<SearchMenuService>() == null) return null
 	val menu = SearchMenu(this, items, transform)
 	return try {
 		menu.search()

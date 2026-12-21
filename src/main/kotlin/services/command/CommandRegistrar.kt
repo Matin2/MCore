@@ -12,10 +12,9 @@ import org.bukkit.entity.Player
 @Suppress("unused")
 class CommandRegistrar internal constructor(private val root: CommandRoot) {
 	
-	fun register(lifecycleManager: LifecycleEventManager<*>) {
+	fun register(lifecycleManager: LifecycleEventManager<*>) =
 		lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) { commands ->
 			commands.registrar().register(root.finalize().build(), root.getDescription(), root.aliases)
-		}
 	}
 	
 	fun enable(plugin: KotlinPlugin) {

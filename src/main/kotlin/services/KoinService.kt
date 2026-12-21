@@ -3,7 +3,6 @@ package com.github.matin2.mcore.services
 import com.github.matin2.mcore.services.plugin.Hook
 import com.github.matin2.mcore.services.plugin.KotlinPlugin
 import org.koin.core.Koin
-import org.koin.core.KoinApplication
 import org.koin.core.module.Module
 import org.koin.core.parameter.ParametersHolder
 import org.koin.core.qualifier.Qualifier
@@ -14,29 +13,33 @@ import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import kotlin.reflect.KClass
 
+const val INVALID_CLASS = "The plugin class is invalid"
+
 internal object KoinService {
 	
-	val koins: Map<String, KoinApplication>
+	val koins: Map<String, Koin>
 		field = mutableMapOf()
 	
-	fun new(plugin: KotlinPlugin, clazz: KClass<out KotlinPlugin>, config: KoinConfiguration): Koin {
-		val app = koinApplication {
-			modules(module { single(createdAtStart = true) { plugin } binds [KotlinPlugin::class, clazz] })
-			config()()
-		}
-		koins[requireNotNull(clazz.qualifiedName) { "The plugin class is invalid" }] = app
-		return app.koin
-	}
+	fun new(plugin: KotlinPlugin, clazz: KClass<out KotlinPlugin>, config: KoinConfiguration): Koin = koinApplication {
+		modules(module { single(createdAtStart = true) { plugin } binds [KotlinPlugin::class, clazz] })
+		config()()
+	}.koin.also { koins[requireNotNull(clazz.qualifiedName) { INVALID_CLASS }] = it }
 	
 	fun close(clazz: KClass<out KotlinPlugin>): Unit = koins.remove(clazz.qualifiedName ?: return)?.close() ?: return
 }
 
-fun koinOf(pluginMainClassReference: String): Koin = requireNotNull(KoinService.koins[pluginMainClassReference]?.koin) {
+fun koinOfOrNull(pluginMainClassReference: String): Koin? = KoinService.koins[pluginMainClassReference]
+
+inline fun <reified Plugin : KotlinPlugin> koinOfOrNull(): Koin? =
+	koinOfOrNull(requireNotNull(Plugin::class.qualifiedName) { INVALID_CLASS })
+
+@Suppress("NOTHING_TO_INLINE")
+inline fun koinOf(pluginMainClassReference: String): Koin = requireNotNull(koinOfOrNull(pluginMainClassReference)) {
 	"There is no koin registered for plugin with $pluginMainClassReference main class"
 }
 
 inline fun <reified Plugin : KotlinPlugin> koinOf(): Koin =
-	koinOf(requireNotNull(Plugin::class.qualifiedName) { "The plugin class is invalid" })
+	koinOf(requireNotNull(Plugin::class.qualifiedName) { INVALID_CLASS })
 
 inline fun <reified H : Hook> Module.hook(
 	qualifier: Qualifier? = null,
