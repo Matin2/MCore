@@ -18,14 +18,12 @@ class MCore : KotlinPlugin() {
 		modules(module)
 	}
 	
-	override fun onEnable() {
+	override fun onEnabled() {
 		initBukkitDispatcher()
-		super.onEnable()
 		componentLogger.info("Plugin enabled successfully.")
 	}
 	
-	override fun onDisable() {
-		super.onDisable()
+	override fun onDisabled() {
 		BukkitDispatcher.cancel()
 		componentLogger.info("Plugin got disabled.")
 	}

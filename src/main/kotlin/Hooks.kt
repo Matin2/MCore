@@ -32,13 +32,13 @@ class PacketEventsHook(private val mcore: MCore) : Hook("packetevents") {
 	
 	private var module: Module? = null
 	
-	override fun onEnable() {
+	override fun onEnabled() {
 		mcore.getKoin().loadModules([module { single { SearchMenuService(api!!.value) } }.also { module = it }])
 		mcore.componentLogger.logHookEnabled(name)
 		
 	}
 	
-	override fun onDisable() {
+	override fun onDisabled() {
 		module?.let {
 			mcore.getKoin().unloadModules([it])
 			module = null
@@ -57,8 +57,8 @@ class SkinsRestorerHook(private val mcore: MCore) : Hook("SkinsRestorer") {
 	
 	val api by bind { API() }
 	
-	override fun onEnable() = mcore.componentLogger.logHookEnabled(name)
-	override fun onDisable() = mcore.componentLogger.logHookDisabled(name)
+	override fun onEnabled() = mcore.componentLogger.logHookEnabled(name)
+	override fun onDisabled() = mcore.componentLogger.logHookDisabled(name)
 	override fun onNotFound() = mcore.componentLogger.logHookNotFound(name)
 	
 	class API {

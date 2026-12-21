@@ -16,9 +16,20 @@ abstract class KotlinPlugin : JavaPlugin(), KoinComponent {
 	val lifecycleScope
 		get() = _lifecycleScope ?: error("$name's lifecycleScope can only be accessed while it is enabled")
 	
-	open fun onKoinStartup(): KoinConfiguration = koinConfiguration {}
+	protected open fun onKoinStartup(): KoinConfiguration = koinConfiguration {}
 	
-	override fun onEnable() {
+	/** Called when this plugin is enabled. */
+	protected open fun onEnabled() {}
+	
+	/** Called when this plugin is disabled. */
+	protected open fun onDisabled() {}
+	
+	/** Called when this plugin is loaded. */
+	protected open fun onLoaded() {}
+	
+	final override fun onLoad() = onLoaded()
+	
+	final override fun onEnable() {
 		_lifecycleScope = CoroutineScope(
 			CoroutineName("Plugin #$name") +
 					SupervisorJob() +
@@ -26,13 +37,15 @@ abstract class KotlinPlugin : JavaPlugin(), KoinComponent {
 					CoroutineExceptionHandler { _, throwable -> throwable.printStackTrace() }
 		)
 		koin = KoinService.new(this, this::class, onKoinStartup())
+		onEnabled()
 	}
 	
-	override fun onDisable() {
+	final override fun onDisable() {
 		_lifecycleScope?.cancel("$name has been disabled.")
 		_lifecycleScope = null
 		KoinService.close(this::class)
 		koin = null
+		onDisabled()
 	}
 	
 	override fun getKoin() = koin ?: error("$name's koin can only be accessed while it is enabled")

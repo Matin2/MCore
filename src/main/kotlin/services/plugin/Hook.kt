@@ -27,8 +27,8 @@ abstract class Hook(val name: String) {
 	
 	protected fun <T> bind(binder: () -> T) = Bound(binder).also { bounded += it }
 	
-	protected open fun onEnable() {}
-	protected open fun onDisable() {}
+	protected open fun onEnabled() {}
+	protected open fun onDisabled() {}
 	protected open fun onNotFound() {}
 	protected open fun withCondition(plugin: Plugin): Boolean = true
 	
@@ -36,7 +36,7 @@ abstract class Hook(val name: String) {
 		
 		fun initialize() = Bukkit.getPluginManager().getPlugin(name).let {
 			it != null && it.isEnabled && withCondition(it)
-		}.also { if (it) onEnable() else onNotFound() }
+		}.also { if (it) onEnabled() else onNotFound() }
 		
 		val pluginManager = Bukkit.getPluginManager()
 		val listener = object : Listener {}
@@ -46,13 +46,13 @@ abstract class Hook(val name: String) {
 				val plugin = (event as? PluginEnableEvent)?.plugin ?: return@EventExecutor
 				if (plugin.name != name) return@EventExecutor
 				val available = withCondition(plugin)
-				if (available) onEnable()
+				if (available) onEnabled()
 				trySend(available)
 			}
 			val onDisableExecutor = EventExecutor { _, event ->
 				if ((event as? PluginDisableEvent)?.plugin?.name?.equals(name) != true) return@EventExecutor
 				bounded.forEach { it.reset() }
-				onDisable()
+				onDisabled()
 				trySend(false)
 			}
 			pluginManager.registerEvent(
