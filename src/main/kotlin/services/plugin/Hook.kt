@@ -1,13 +1,15 @@
 package com.github.matin2.mcore.services.plugin
 
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.stateIn
 import org.bukkit.Bukkit
-import org.bukkit.event.EventHandler
 import org.bukkit.event.HandlerList
 import org.bukkit.event.Listener
 import org.bukkit.event.server.PluginDisableEvent
 import org.bukkit.event.server.PluginEnableEvent
+import org.bukkit.plugin.EventExecutor
 import org.bukkit.plugin.Plugin
 import kotlin.reflect.KProperty
 
@@ -32,31 +34,35 @@ abstract class Hook(val name: String) {
 	
 	private fun hookStateFlow(owner: KotlinPlugin): StateFlow<Boolean> {
 		
-		fun initialize() = (Bukkit.getPluginManager().getPlugin(name)?.run {
-			isEnabled && withCondition(this)
-		} ?: false).also { if (it) onEnable() else onNotFound() }
+		fun initialize() = Bukkit.getPluginManager().getPlugin(name).let {
+			it != null && it.isEnabled && withCondition(it)
+		}.also { if (it) onEnable() else onNotFound() }
+		
+		val pluginManager = Bukkit.getPluginManager()
+		val listener = object : Listener {}
 		
 		return callbackFlow {
-			val listener = object : Listener {
-				@EventHandler
-				fun PluginEnableEvent.handle() {
-					if (plugin.name != name) return
-					val available = withCondition(plugin)
-					if (available) onEnable()
-					trySend(available)
-				}
-				
-				@EventHandler
-				fun PluginDisableEvent.handle() {
-					if (plugin.name != name) return
-					bounded.forEach { it.reset() }
-					onDisable()
-					trySend(false)
-				}
+			val onEnableExecutor = EventExecutor { _, event ->
+				val plugin = (event as? PluginEnableEvent)?.plugin ?: return@EventExecutor
+				if (plugin.name != name) return@EventExecutor
+				val available = withCondition(plugin)
+				if (available) onEnable()
+				trySend(available)
 			}
-			Bukkit.getPluginManager().registerEvents(listener, owner)
+			val onDisableExecutor = EventExecutor { _, event ->
+				if ((event as? PluginDisableEvent)?.plugin?.name?.equals(name) != true) return@EventExecutor
+				bounded.forEach { it.reset() }
+				onDisable()
+				trySend(false)
+			}
+			pluginManager.registerEvent(
+				PluginEnableEvent::class.java, listener, NORMAL, onEnableExecutor, owner
+			)
+			pluginManager.registerEvent(
+				PluginDisableEvent::class.java, listener, NORMAL, onDisableExecutor, owner
+			)
 			awaitClose { HandlerList.unregisterAll(listener) }
-		}.buffer(onBufferOverflow = DROP_OLDEST).stateIn(owner.lifecycleScope, SharingStarted.Eagerly, initialize())
+		}.stateIn(owner.lifecycleScope, Eagerly, initialize())
 	}
 	
 	operator fun getValue(thisRef: Any?, property: KProperty<*>) = hooked
