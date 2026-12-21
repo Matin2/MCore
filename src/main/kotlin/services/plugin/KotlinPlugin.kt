@@ -11,11 +11,12 @@ import org.koin.dsl.koinConfiguration
 abstract class KotlinPlugin : JavaPlugin(), KoinComponent {
 	
 	private var _lifecycleScope: CoroutineScope? = null
-	val lifecycleScope get() = _lifecycleScope ?: error("Plugin $name is not currently enabled")
-	
 	private var koin: Koin? = null
+	
+	val lifecycleScope
+		get() = _lifecycleScope ?: error("$name's lifecycleScope can only be accessed while it is enabled")
+	
 	open fun onKoinStartup(): KoinConfiguration = koinConfiguration {}
-	override fun getKoin() = koin ?: error("Plugin $name is not currently enabled")
 	
 	override fun onEnable() {
 		_lifecycleScope = CoroutineScope(
@@ -28,9 +29,11 @@ abstract class KotlinPlugin : JavaPlugin(), KoinComponent {
 	}
 	
 	override fun onDisable() {
+		_lifecycleScope?.cancel("$name has been disabled.")
+		_lifecycleScope = null
 		KoinService.close(this::class)
 		koin = null
-		_lifecycleScope?.cancel("Plugin $name has been disabled.")
-		_lifecycleScope = null
 	}
+	
+	override fun getKoin() = koin ?: error("$name's koin can only be accessed while it is enabled")
 }

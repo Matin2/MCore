@@ -13,7 +13,7 @@ import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import kotlin.reflect.KClass
 
-const val INVALID_CLASS = "The plugin class is invalid"
+const val INVALID_CLASS = "The provided plugin class is invalid"
 
 internal object KoinService {
 	
@@ -35,7 +35,7 @@ inline fun <reified Plugin : KotlinPlugin> koinOfOrNull(): Koin? =
 
 @Suppress("NOTHING_TO_INLINE")
 inline fun koinOf(pluginMainClassReference: String): Koin = requireNotNull(koinOfOrNull(pluginMainClassReference)) {
-	"There is no koin registered for plugin with $pluginMainClassReference main class"
+	"There is no koin registered for plugin with '$pluginMainClassReference' as it's main class"
 }
 
 inline fun <reified Plugin : KotlinPlugin> koinOf(): Koin =
