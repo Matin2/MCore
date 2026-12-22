@@ -1,11 +1,13 @@
 package com.github.matin2.mcore.services.command.execution
 
 import com.github.matin2.mcore.services.command.CommandCoroutineScope
+import com.github.matin2.mcore.services.plugin.Bukkit
 import com.github.matin2.mcore.utils.component.component
 import com.mojang.brigadier.Command
 import com.mojang.brigadier.exceptions.CommandSyntaxException
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import org.bukkit.command.CommandSender
@@ -36,7 +38,7 @@ abstract class CommandExecutor internal constructor() {
 			val sender = context.source.executor ?: context.source.sender
 			execution.takeIf { sender::class.isSubclassOf(senderType) }
 		} ?: return@Command 0
-		scope()?.launch(executor.context) {
+		scope()?.launch(Dispatchers.Bukkit + executor.context) {
 			try {
 				executor.block(CommandExecution(context, this))
 			} catch (_: CancellationException) {
