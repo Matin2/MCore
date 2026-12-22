@@ -13,9 +13,21 @@ abstract class KotlinPlugin : JavaPlugin(), KoinComponent {
 	private var _lifecycleScope: CoroutineScope? = null
 	private var koin: Koin? = null
 	
+	/**
+	 * A CoroutineScope witch is bound to the lifecycle of its plugin. It can
+	 * only be accessed while the plugin is enabled.
+	 *
+	 * @throws IllegalStateException When it is accessed but its plugin is not
+	 *    enabled.
+	 */
 	val lifecycleScope
 		get() = _lifecycleScope ?: error("$name's lifecycleScope can only be accessed while it is enabled")
 	
+	/**
+	 * Called when this plugin's koin application is starting up.
+	 *
+	 * @return Configuration that should be applied to koin during startup.
+	 */
 	protected open fun onKoinStartup(): KoinConfiguration = koinConfiguration {}
 	
 	/** Called when this plugin is enabled. */
@@ -24,7 +36,7 @@ abstract class KotlinPlugin : JavaPlugin(), KoinComponent {
 	/** Called when this plugin is disabled. */
 	protected open fun onDisabled() {}
 	
-	/** Called when this plugin is loaded. */
+	/** Called when this plugin is loaded, and before it is enabled. */
 	protected open fun onLoaded() {}
 	
 	final override fun onLoad() = onLoaded()
@@ -48,5 +60,12 @@ abstract class KotlinPlugin : JavaPlugin(), KoinComponent {
 		onDisabled()
 	}
 	
+	/**
+	 * Get the koin instance associated to this plugin. It can only be accessed
+	 * while the plugin is enabled.
+	 *
+	 * @throws IllegalStateException When it is accessed but its plugin is not
+	 *    enabled.
+	 */
 	override fun getKoin() = koin ?: error("$name's koin can only be accessed while it is enabled")
 }

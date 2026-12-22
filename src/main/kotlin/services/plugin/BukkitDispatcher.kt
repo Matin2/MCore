@@ -8,6 +8,13 @@ import org.bukkit.plugin.Plugin
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.resume
 
+/**
+ * A [CoroutineDispatcher] that is confined to bukkit/paper main server
+ * thread.
+ *
+ * Usages of [delay] and [withTimeout]/[withTimeoutOrNull] will have their
+ * duration converted to server ticks.
+ */
 @Suppress("UnusedReceiverParameter")
 val Dispatchers.Bukkit: CoroutineDispatcher get() = BukkitDispatcher
 

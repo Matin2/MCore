@@ -23,21 +23,47 @@ abstract class Hook(val name: String) {
 	
 	lateinit var owner: KotlinPlugin private set
 	
+	/** Represents the current hook state and any changes to it. */
 	lateinit var state: StateFlow<Boolean> private set
+	
+	/** Whether this hook is currently enabled. */
 	inline val hooked get() = state.value
 	
 	private val bounded: MutableList<Bound<*>> = []
 	
+	/**
+	 * Declares that this hook belongs to [plugin].
+	 *
+	 * @param plugin Owner of this hook.
+	 */
 	infix fun hookTo(plugin: KotlinPlugin) {
 		owner = plugin
 		state = hookStateFlow(plugin)
 	}
 	
+	/** Binds the availability of the value of [binder] to the hook's lifecycle. */
 	protected fun <T> bind(binder: () -> T) = Bound(binder).also { bounded += it }
 	
+	/**
+	 * Called when this hook is hooked to its owner.
+	 *
+	 * @receiver A [CoroutineScope] bound to the lifecycle of the hook and its
+	 *    owner.
+	 */
 	protected open fun CoroutineScope.onEnabled() {}
+	
+	/** Called when this hook is unhooked from its owner. */
 	protected open fun onDisabled() {}
+	
+	/** Called during startup when this hook is not available. */
 	protected open fun onMissing() {}
+	
+	/**
+	 * Used to add additional condition for the hook to be considered hooked.
+	 *
+	 * @param plugin Hook's plugin representation.
+	 * @return Additional condition.
+	 */
 	protected open fun withCondition(plugin: Plugin): Boolean = true
 	
 	private fun hookStateFlow(owner: KotlinPlugin): StateFlow<Boolean> {
@@ -86,9 +112,15 @@ abstract class Hook(val name: String) {
 		}.buffer(onBufferOverflow = DROP_OLDEST).stateIn(owner.lifecycleScope, Eagerly, initialize())
 	}
 	
+	/** Whether this hook is currently enabled. */
 	operator fun getValue(thisRef: Any?, property: KProperty<*>) = hooked
 	
-	inner class Bound<Value>(private val binder: () -> Value) {
+	/**
+	 * Holder of the value bounded to hook's lifecycle.
+	 *
+	 * @param Value Type of the bounded value
+	 */
+	inner class Bound<Value> internal constructor(private val binder: () -> Value) {
 		
 		private var value: Value? = null
 		
@@ -96,8 +128,10 @@ abstract class Hook(val name: String) {
 			value = null
 		}
 		
+		/** @return The bounded value if the hook is hooked, null otherwise. */
 		operator fun invoke(): Value? = value ?: (if (hooked) binder() else null).also { value = it }
 		
+		/** @return The bounded value if the hook is hooked, null otherwise. */
 		@Suppress("NOTHING_TO_INLINE")
 		inline operator fun getValue(thisRef: Any?, property: KProperty<*>) = invoke()
 	}
