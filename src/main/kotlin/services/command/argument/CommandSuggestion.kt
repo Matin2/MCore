@@ -47,6 +47,6 @@ class CommandSuggestion internal constructor(
 	
 	suspend inline fun suggestAll(suggestions: Iterable<String>) = suggestions.forEach { suggest(it) }
 	
-	suspend inline fun suggestAll(suggestions: Iterable<String>, tooltip: (String) -> Component) =
-		suggestions.forEach { suggest(it, tooltip(it)) }
+	suspend inline fun suggestAll(suggestions: Iterable<String>, tooltip: (String) -> Component?) =
+		suggestions.forEach { suggest(it, tooltip(it) ?: return@forEach suggest(it)) }
 }
