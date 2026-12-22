@@ -1,9 +1,15 @@
 package com.github.matin2.mcore.services.plugin
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.channels.onSuccess
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.job
 import org.bukkit.Bukkit
 import org.bukkit.event.HandlerList
 import org.bukkit.event.Listener
@@ -79,7 +85,7 @@ abstract class Hook(val name: String) {
 				PluginDisableEvent::class.java, listener, NORMAL, onDisableExecutor, owner
 			)
 			awaitClose { HandlerList.unregisterAll(listener) }
-		}.stateIn(owner.lifecycleScope, Eagerly, initialize())
+		}.buffer(onBufferOverflow = DROP_OLDEST).stateIn(owner.lifecycleScope, Eagerly, initialize())
 	}
 	
 	operator fun getValue(thisRef: Any?, property: KProperty<*>) = hooked
