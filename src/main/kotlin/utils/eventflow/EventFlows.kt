@@ -1,4 +1,4 @@
-package com.github.matin2.mcore.utils.event_flows
+package com.github.matin2.mcore.utils.eventflow
 
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow

@@ -1,4 +1,4 @@
-package com.github.matin2.mcore.utils.event_flows
+package com.github.matin2.mcore.utils.eventflow
 
 import com.github.matin2.mcore.services.plugin.KotlinPlugin
 import kotlinx.coroutines.CoroutineScope
