@@ -10,23 +10,25 @@ import org.bukkit.event.HandlerList
 import org.bukkit.event.Listener
 import org.bukkit.plugin.EventExecutor
 import org.bukkit.plugin.Plugin
-import org.jetbrains.annotations.ApiStatus
 
-@ApiStatus.Internal
-fun <E : Event> Plugin.eventFlow(event: Class<E>, priority: EventPriority, ignoreCancelled: Boolean): Flow<E> =
-	callbackFlow {
-		val listener = object : Listener {}
-		val executor = EventExecutor { _, e -> trySend(event.cast(e)) }
-		Bukkit.getPluginManager().registerEvent(
-			event,
-			listener,
-			priority,
-			executor,
-			this@eventFlow,
-			ignoreCancelled
-		)
-		awaitClose { HandlerList.unregisterAll(listener) }
-	}
+@PublishedApi
+internal fun <E : Event> Plugin.eventFlow(
+	event: Class<E>,
+	priority: EventPriority,
+	ignoreCancelled: Boolean
+): Flow<E> = callbackFlow {
+	val listener = object : Listener {}
+	val executor = EventExecutor { _, e -> trySend(event.cast(e)) }
+	Bukkit.getPluginManager().registerEvent(
+		event,
+		listener,
+		priority,
+		executor,
+		this@eventFlow,
+		ignoreCancelled
+	)
+	awaitClose { HandlerList.unregisterAll(listener) }
+}
 
 @Suppress("unused")
 inline fun <reified E : Event> Plugin.eventFlow(
