@@ -38,7 +38,7 @@ abstract class CommandExecutor internal constructor() {
 		} ?: return@Command 0
 		scope()?.launch(executor.context) {
 			try {
-				executor.block(CommandExecution(context))
+				executor.block(CommandExecution(context, this))
 			} catch (_: CancellationException) {
 				ensureActive()
 			} catch (e: CommandSyntaxException) {

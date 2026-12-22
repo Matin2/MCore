@@ -30,18 +30,17 @@ internal object AsyncSuggestionHandler {
 	) {
 		val sender = context.source.sender
 		suggestions[sender]?.cancel()
-		val suggestion = launch {
+		val suggestion = launch(Dispatchers.IO) {
 			val channel = Channel<Suggestion>(UNLIMITED)
-			val suggestion = CommandSuggestion(channel, context, builder)
 			launch(Dispatchers.Bukkit + extraContext) {
+				val suggestion = CommandSuggestion(channel, context, builder, this)
 				try {
 					suggestion.block()
 				} finally {
 					channel.close()
 				}
 			}
-			val suggestions = channel.toList()
-			future.complete(Suggestions.create(builder.input, suggestions))
+			future.complete(Suggestions.create(builder.input, channel.toList()))
 		}
 		suggestions[sender] = suggestion
 		suggestion.invokeOnCompletion { suggestions.remove(sender, suggestion) }
