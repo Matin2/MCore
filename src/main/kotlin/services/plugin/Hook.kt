@@ -16,44 +16,61 @@ import kotlin.reflect.KProperty
 @Suppress("unused")
 abstract class Hook(val name: String) {
 	
+	lateinit var owner: KotlinPlugin private set
+	
 	lateinit var state: StateFlow<Boolean> private set
 	inline val hooked get() = state.value
 	
 	private val bounded: MutableList<Bound<*>> = []
 	
 	infix fun hookTo(plugin: KotlinPlugin) {
+		owner = plugin
 		state = hookStateFlow(plugin)
 	}
 	
 	protected fun <T> bind(binder: () -> T) = Bound(binder).also { bounded += it }
 	
-	protected open fun onEnabled() {}
+	protected open fun CoroutineScope.onEnabled() {}
 	protected open fun onDisabled() {}
-	protected open fun onNotFound() {}
+	protected open fun onMissing() {}
 	protected open fun withCondition(plugin: Plugin): Boolean = true
 	
 	private fun hookStateFlow(owner: KotlinPlugin): StateFlow<Boolean> {
 		
-		fun initialize() = Bukkit.getPluginManager().getPlugin(name).let {
-			it != null && it.isEnabled && withCondition(it)
-		}.also { if (it) onEnabled() else onNotFound() }
-		
 		val pluginManager = Bukkit.getPluginManager()
 		val listener = object : Listener {}
+		var coroutineScope: CoroutineScope? = null
+		
+		fun scope(): CoroutineScope {
+			val owner = owner.lifecycleScope
+			val scope = CoroutineScope(owner.coroutineContext + SupervisorJob(owner.coroutineContext.job))
+			coroutineScope = scope
+			return scope
+		}
+		
+		fun initialize() = Bukkit.getPluginManager().getPlugin(name).let {
+			it != null && it.isEnabled && withCondition(it)
+		}.also { if (it) scope().onEnabled() else onMissing() }
 		
 		return callbackFlow {
 			val onEnableExecutor = EventExecutor { _, event ->
 				val plugin = (event as PluginEnableEvent).plugin
 				if (plugin.name != name) return@EventExecutor
 				val available = withCondition(plugin)
-				if (available) onEnabled()
-				trySend(available)
+				trySend(available).onSuccess {
+					if (available) scope().onEnabled()
+				}
 			}
 			val onDisableExecutor = EventExecutor { _, event ->
 				if ((event as PluginDisableEvent).plugin.name != name) return@EventExecutor
-				bounded.forEach { it.reset() }
-				onDisabled()
-				trySend(false)
+				trySend(false).onSuccess {
+					onDisabled()
+					bounded.forEach { it.reset() }
+					coroutineScope?.let {
+						it.cancel("Hook got disabled")
+						coroutineScope = null
+					}
+				}
 			}
 			pluginManager.registerEvent(
 				PluginEnableEvent::class.java, listener, NORMAL, onEnableExecutor, owner
