@@ -4,7 +4,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.channels.onSuccess
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
@@ -60,23 +59,22 @@ abstract class Hook(val name: String) {
 		
 		return callbackFlow {
 			val onEnableExecutor = EventExecutor { _, event ->
+				if (hooked) return@EventExecutor
 				val plugin = (event as PluginEnableEvent).plugin
 				if (plugin.name != name) return@EventExecutor
 				val available = withCondition(plugin)
-				trySend(available).onSuccess {
-					if (available) scope().onEnabled()
-				}
+				trySend(available)
+				if (available) scope().onEnabled()
 			}
 			val onDisableExecutor = EventExecutor { _, event ->
-				if ((event as PluginDisableEvent).plugin.name != name) return@EventExecutor
-				trySend(false).onSuccess {
-					onDisabled()
-					bounded.forEach { it.reset() }
-					coroutineScope?.let {
-						it.cancel("Hook got disabled")
-						coroutineScope = null
-					}
+				if (!hooked || (event as PluginDisableEvent).plugin.name != name) return@EventExecutor
+				trySend(false)
+				onDisabled()
+				coroutineScope?.let {
+					it.cancel("Hook got disabled")
+					coroutineScope = null
 				}
+				bounded.forEach { it.reset() }
 			}
 			pluginManager.registerEvent(
 				PluginEnableEvent::class.java, listener, NORMAL, onEnableExecutor, owner
