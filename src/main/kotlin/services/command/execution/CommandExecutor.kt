@@ -1,15 +1,12 @@
 package com.github.matin2.mcore.services.command.execution
 
 import com.github.matin2.mcore.services.command.CommandCoroutineScope
-import com.github.matin2.mcore.services.plugin.Bukkit
 import com.github.matin2.mcore.utils.component.component
 import com.mojang.brigadier.Command
 import com.mojang.brigadier.exceptions.CommandSyntaxException
 import io.papermc.paper.command.brigadier.CommandSourceStack
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
+import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.command.CommandSender
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
@@ -34,22 +31,25 @@ abstract class CommandExecutor internal constructor() {
 	}
 	
 	protected fun buildCommand(scope: CommandCoroutineScope) = Command<CommandSourceStack> { context ->
-		val executor = executions.firstNotNullOfOrNull { [senderType, execution] ->
-			val sender = context.source.executor ?: context.source.sender
-			execution.takeIf { sender::class.isSubclassOf(senderType) }
-		} ?: return@Command 0
-		scope()?.launch(Dispatchers.Bukkit + executor.context) {
+		val sender = context.source.executor ?: context.source.sender
+		val executor = executions.filterKeys {
+			sender::class.isSubclassOf(it)
+		}.values.firstOrNull() ?: return@Command 0
+		scope()?.let {
+			@OptIn(ExperimentalCoroutinesApi::class)
+			CoroutineScope(it.coroutineContext + Job(it.coroutineContext.job.parent!!))
+		}?.launch(executor.context) {
 			try {
 				executor.block(CommandExecution(context, this))
-			} catch (_: CancellationException) {
-				ensureActive()
+			} catch (e: CancellationException) {
+				throw e
 			} catch (e: CommandSyntaxException) {
-				context.source.sendFailure(e.componentMessage() ?: component(e.rawMessage.string))
-			} catch (e: Exception) {
-				context.source.sendFailure(component("Failed to execute command."))
-				e.printStackTrace()
+				context.source.sendFailure(
+					e.componentMessage()?.colorIfAbsent(NamedTextColor.RED)
+						?: component(e.rawMessage.string, NamedTextColor.RED)
+				)
 			}
-		}
+		} ?: return@Command 0
 		1
 	}
 	
