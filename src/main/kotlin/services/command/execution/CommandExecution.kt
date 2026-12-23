@@ -20,8 +20,10 @@ class CommandExecution internal constructor(
 	val source: CommandSource = CommandSource(paperContext.source)
 	inline val input: String get() = paperContext.input
 	
-	inline fun fail(message: Component): Nothing =
-		throw SimpleCommandExceptionType(MessageComponentSerializer.message().serialize(message)).create()
+	private val messageSerializer by lazy { MessageComponentSerializer.message() }
+	
+	fun fail(message: Component): Nothing =
+		throw SimpleCommandExceptionType(messageSerializer.serialize(message)).create()
 	
 	inline fun fail(message: String): Nothing = throw SimpleCommandExceptionType { message }.create()
 }
