@@ -8,6 +8,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import org.bukkit.command.CommandSender
 import kotlin.coroutines.CoroutineContext
@@ -39,11 +40,14 @@ abstract class CommandExecutor internal constructor() {
 		} ?: return@Command 0
 		scope()?.launch(Dispatchers.Bukkit + executor.context) {
 			try {
-				executor.block(CommandExecution(context))
-			} catch (e: CancellationException) {
-				throw e
+				executor.block(CommandExecution(context, this))
+			} catch (_: CancellationException) {
+				ensureActive()
 			} catch (e: CommandSyntaxException) {
-				context.source.sendFailure(e.componentMessage() ?: component(e.localizedMessage))
+				context.source.sendFailure(e.componentMessage() ?: component(e.rawMessage.string))
+			} catch (e: Exception) {
+				context.source.sendFailure(component("Failed to execute command."))
+				e.printStackTrace()
 			}
 		}
 		1
