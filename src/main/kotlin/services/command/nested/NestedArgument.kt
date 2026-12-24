@@ -1,24 +1,21 @@
-@file:Suppress("unused")
-@file:MustUseReturnValues
-
-package com.github.matin2.mcore.services.command.nested.argument
+package com.github.matin2.mcore.services.command.nested
 
 import com.github.matin2.mcore.services.command.CommandArgumentBuilder
-import com.github.matin2.mcore.services.command.CommandContext
 import com.github.matin2.mcore.services.command.CommandCoroutineScope
+import com.github.matin2.mcore.services.command.argument.ArgumentHolder
 import com.github.matin2.mcore.services.command.argument.AsyncSuggestionHandler.suggest
 import com.github.matin2.mcore.services.command.argument.CommandSuggestion
 import com.mojang.brigadier.suggestion.Suggestions
-import io.papermc.paper.command.brigadier.argument.resolvers.ArgumentResolver
 import java.util.concurrent.CompletableFuture
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 
+@Suppress("unused")
 open class NestedArgument<T : Any> internal constructor(
-	val name: String,
+	name: String,
 	private val builder: CommandArgumentBuilder<*>,
 	private val scope: CommandCoroutineScope
-) {
+) : ArgumentHolder<T>(name) {
 	
 	fun suggests(
 		context: CoroutineContext = EmptyCoroutineContext,
@@ -38,11 +35,14 @@ open class NestedArgument<T : Any> internal constructor(
 	}
 }
 
-context(context: CommandContext)
-inline operator fun <reified T : Any> NestedArgument<T>.invoke(): T =
-	context.paperContext.getArgument(name, T::class.java)
+class OptionalArgument<T : Any> internal constructor(
+	name: String,
+	builder: CommandArgumentBuilder<*>,
+	scope: CommandCoroutineScope,
+) : NestedArgument<T>(name, builder, scope)
 
-@JvmName("invokeAndResolve")
-context(context: CommandContext)
-inline operator fun <reified R : ArgumentResolver<T>, T : Any> NestedArgument<R>.invoke(): T =
-	context.paperContext.getArgument(name, R::class.java).resolve(context.paperContext.source)
+open class LiteralsArgument<T : Any> internal constructor(name: String, internal val depth: Int) :
+	ArgumentHolder<T>(name)
+
+class OptionalLiteralsArgument<T : Any> internal constructor(name: String, depth: Int) :
+	LiteralsArgument<T>(name, depth)

@@ -13,9 +13,9 @@ import com.mojang.brigadier.context.CommandContext as PaperContext
 @CommandDsl
 @Suppress("unused", "NOTHING_TO_INLINE")
 class CommandExecution internal constructor(
-	override val paperContext: PaperContext<CommandSourceStack>,
-	parentScope: CoroutineScope,
-) : CommandContext, CoroutineScope by parentScope {
+	paperContext: PaperContext<CommandSourceStack>,
+	scope: CoroutineScope,
+) : CommandContext(paperContext), CoroutineScope by scope {
 	
 	val source: CommandSource = CommandSource(paperContext.source)
 	inline val input: String get() = paperContext.input

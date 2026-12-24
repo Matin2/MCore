@@ -35,9 +35,9 @@ abstract class CommandExecutor internal constructor() {
 		val executor = executions.filterKeys {
 			sender::class.isSubclassOf(it)
 		}.values.firstOrNull() ?: return@Command 0
-		scope()?.let {
+		scope()?.run {
 			@OptIn(ExperimentalCoroutinesApi::class)
-			CoroutineScope(it.coroutineContext + Job(it.coroutineContext.job.parent!!))
+			CoroutineScope(coroutineContext + Job(coroutineContext.job.parent!!))
 		}?.launch(executor.context) {
 			try {
 				executor.block(CommandExecution(context, this))

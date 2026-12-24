@@ -20,10 +20,10 @@ import com.mojang.brigadier.context.CommandContext as PaperContext
 @CommandDsl
 class CommandSuggestion internal constructor(
 	private val channel: Channel<Suggestion>,
-	override val paperContext: PaperContext<CommandSourceStack>,
+	paperContext: PaperContext<CommandSourceStack>,
 	builder: SuggestionsBuilder,
-	parentScope: CoroutineScope
-) : CommandContext, CoroutineScope by parentScope {
+	scope: CoroutineScope
+) : CommandContext(paperContext), CoroutineScope by scope {
 	
 	val source: CommandSource = CommandSource(paperContext.source)
 	inline val input: String get() = paperContext.input
