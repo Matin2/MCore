@@ -5,25 +5,26 @@ package com.github.matin2.mcore.services.command.argument
 import com.mojang.brigadier.arguments.*
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes
 
-companion inline fun ArgumentTypes.word(): StringArgumentType = StringArgumentType.word()
-companion inline fun ArgumentTypes.string(): StringArgumentType = StringArgumentType.string()
-companion inline fun ArgumentTypes.greedyString(): StringArgumentType = StringArgumentType.greedyString()
+companion inline fun ArgumentTypes.word(): ArgumentType<String> = StringArgumentType.word()
+companion inline fun ArgumentTypes.string(): ArgumentType<String> = StringArgumentType.string()
+companion inline fun ArgumentTypes.greedyString(): ArgumentType<String> = StringArgumentType.greedyString()
 
-companion inline fun ArgumentTypes.bool(): BoolArgumentType = BoolArgumentType.bool()
+companion inline fun ArgumentTypes.bool(): ArgumentType<Boolean> = BoolArgumentType.bool()
 
-companion inline fun ArgumentTypes.int(): IntegerArgumentType = IntegerArgumentType.integer()
-companion inline fun ArgumentTypes.int(min: Int): IntegerArgumentType = IntegerArgumentType.integer(min)
-companion inline fun ArgumentTypes.int(min: Int, max: Int): IntegerArgumentType = IntegerArgumentType.integer(min, max)
+companion inline fun ArgumentTypes.int(): ArgumentType<Int> = IntegerArgumentType.integer()
+companion inline fun ArgumentTypes.int(min: Int): ArgumentType<Int> = IntegerArgumentType.integer(min)
+companion inline fun ArgumentTypes.int(min: Int, max: Int): ArgumentType<Int> = IntegerArgumentType.integer(min, max)
 
-companion inline fun ArgumentTypes.long(): LongArgumentType = LongArgumentType.longArg()
-companion inline fun ArgumentTypes.long(min: Int): LongArgumentType = LongArgumentType.longArg(min)
-companion inline fun ArgumentTypes.long(min: Int, max: Int): LongArgumentType = LongArgumentType.longArg(min, max)
+companion inline fun ArgumentTypes.long(): ArgumentType<Long> = LongArgumentType.longArg()
+companion inline fun ArgumentTypes.long(min: Long): ArgumentType<Long> = LongArgumentType.longArg(min)
+companion inline fun ArgumentTypes.long(min: Long, max: Long): ArgumentType<Long> = LongArgumentType.longArg(min, max)
 
-companion inline fun ArgumentTypes.float(): FloatArgumentType = FloatArgumentType.floatArg()
-companion inline fun ArgumentTypes.float(min: Int): FloatArgumentType = FloatArgumentType.floatArg(min)
-companion inline fun ArgumentTypes.float(min: Int, max: Int): FloatArgumentType = FloatArgumentType.floatArg(min, max)
+companion inline fun ArgumentTypes.float(): ArgumentType<Float> = FloatArgumentType.floatArg()
+companion inline fun ArgumentTypes.float(min: Float): ArgumentType<Float> = FloatArgumentType.floatArg(min)
+companion inline fun ArgumentTypes.float(min: Float, max: Float): ArgumentType<Float> =
+	FloatArgumentType.floatArg(min, max)
 
-companion inline fun ArgumentTypes.double(): DoubleArgumentType = DoubleArgumentType.doubleArg()
-companion inline fun ArgumentTypes.double(min: Int): DoubleArgumentType = DoubleArgumentType.doubleArg(min)
-companion inline fun ArgumentTypes.double(min: Int, max: Int): DoubleArgumentType =
+companion inline fun ArgumentTypes.double(): ArgumentType<Double> = DoubleArgumentType.doubleArg()
+companion inline fun ArgumentTypes.double(min: Double): ArgumentType<Double> = DoubleArgumentType.doubleArg(min)
+companion inline fun ArgumentTypes.double(min: Double, max: Double): ArgumentType<Double> =
 	DoubleArgumentType.doubleArg(min, max)
